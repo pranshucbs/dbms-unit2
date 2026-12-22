@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="bauhaus">
+  <title>Data Modelling &amp; ER-to-UML Interactive Workshop</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Shared tokens */
+      --positive: #15803d;
+      --on-positive: #ffffff;
+      --warning: #9a7300;
+      --focus: var(--tertiary);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.25rem);
+      --headline-size: clamp(1.85rem, 1.25rem + 2.1vw, 2.75rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.5rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Masthead */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule-heavy);
+    }
+
+    .course-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+    }
+
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.4;
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Bauhaus Block */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+
+    .block-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .block-blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .block-ink {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Scoreboard Console */
+    .console-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .console-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--border-medium);
+      padding-bottom: var(--space-sm);
+    }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .xp-readout {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 2.5rem;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .console-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+    }
+
+    .metric-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pip-track {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .pip {
+      height: 10px;
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+
+    .pip.done {
+      background: var(--tertiary);
+    }
+
+    .console-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Jump Strip */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+    }
+
+    .jump-link {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .jump-link:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translate(-1px, -1px);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Section Openings */
+    .section-open {
+      --accent: var(--tertiary);
+      border-top: var(--space-sm) solid var(--accent);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .section-open.accent-red { --accent: var(--secondary); }
+    .section-open.accent-yellow { --accent: var(--primary-container); }
+    .section-open.accent-black { --accent: var(--primary); }
+    .section-open.accent-blue { --accent: var(--tertiary); }
+
+    .section-header-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .section-open .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-open.accent-yellow .kicker {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+
+    .section-open.accent-blue .kicker {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .section-takeaway {
+      border-left: var(--border-thick);
+      padding-left: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    /* Two-column asymmetric prose + figure */
+    .split-2-1 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .split-1-1 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Container-queried workshop panels */
+    .workshop-shell {
+      container-type: inline-size;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .workshop-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-sm);
+    }
+
+    .tag {
+      display: inline-block;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .tag-blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .tag-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag-ink {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .tag-positive {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    thead th {
+      background: var(--surface-container-high);
+      border-bottom: var(--border-thick);
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inputs & Selects */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .bauhaus-select {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background: transparent;
+      border: none;
+      border-bottom: var(--border-thick);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .bauhaus-select:focus-visible {
+      border-bottom-color: var(--tertiary);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      font-size: 0.95rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .feedback-box.ok {
+      border-left: 6px solid var(--positive);
+      background: var(--surface-container-low);
+    }
+
+    .feedback-box.bad {
+      border-left: 6px solid var(--error);
+      background: var(--surface-container-low);
+    }
+
+    .feedback-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .feedback-box.ok .feedback-title { color: var(--positive); }
+    .feedback-box.bad .feedback-title { color: var(--error); }
+
+    /* SVG Schematics */
+    .diagram-stage {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-md);
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .diagram-stage svg {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Minigame 1: Blueprint Sorter */
+    .sorter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+    }
+
+    .token-deck {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .token-card {
+      text-align: left;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .token-card:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      transform: translate(-1px, -1px);
+    }
+
+    .token-card.selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .token-card.solved {
+      background: var(--surface-container-high);
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .slot-btn {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--background);
+      padding: var(--space-sm);
+      min-height: 92px;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      align-content: center;
+      justify-items: center;
+      text-align: center;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .slot-btn:hover {
+      background: var(--primary-container);
+      transform: translate(-1px, -1px);
+    }
+
+    /* Minigame 2: Cardinality & Set Mapping */
+    .set-sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .node-dot {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    /* Minigame 3: EER Lab */
+    .eer-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .toggle-pair {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .toggle-chip {
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .toggle-chip.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    /* Minigame 4: Schema Forger */
+    .forger-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .ddl-console {
+      border: var(--border-thick);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .ddl-kw { color: var(--primary-container); font-weight: 600; }
+
+    .choice-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .choice-btn {
+      border: var(--border-medium);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .choice-btn.active {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    /* Minigame 5: UML Translator */
+    .uml-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .uml-box {
+      border: var(--border-thick);
+      background: var(--background);
+      display: grid;
+    }
+
+    .uml-comp {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-medium);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+    .uml-comp:last-child { border-bottom: none; }
+    .uml-comp.uml-head {
+      background: var(--surface-container-high);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    /* Minigame 6: Boss Audit */
+    .audit-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .audit-opt {
+      text-align: left;
+      border: var(--border-thick);
+      background: var(--background);
+      color: var(--on-surface);
+      padding: var(--space-md);
+      min-height: 48px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 500;
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .audit-opt:hover:not(:disabled) {
+      background: var(--primary-container);
+      transform: translate(-1px, -1px);
+    }
+
+    .audit-opt.correct {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .audit-opt.wrong {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .audit-letter {
+      font-family: var(--font-label);
+      font-weight: 700;
+      border: var(--border-medium);
+      padding: 0 var(--space-xs);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      flex-shrink: 0;
+    }
+
+    /* Collapsible reference details */
+    details.bauhaus-details {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    details.bauhaus-details summary {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    details.bauhaus-details[open] summary {
+      border-bottom: var(--border-medium);
+      margin-bottom: var(--space-sm);
+      padding-bottom: var(--space-xs);
+    }
+
+    /* Reveal animation */
+    .reveal-item {
+      opacity: 0;
+      transform: translateX(-14px);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .reveal-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Divider */
+    .divider {
+      border-top: var(--rule-heavy);
+      margin-block: var(--space-xl);
+    }
+
+    /* Container queries */
+    @container (max-width: 720px) {
+      .sorter-grid,
+      .set-sim-grid,
+      .eer-layout,
+      .forger-grid,
+      .uml-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @container (max-width: 460px) {
+      .slot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .masthead,
+      .section-header-grid,
+      .split-2-1,
+      .split-1-1 {
+        grid-template-columns: 1fr;
+      }
+      .console-metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div>
+        <span class="course-kicker">Unit II Interactive Workshop · CSEG2072 DBMS</span>
+        <h1 class="title">From Real World to <mark>Relational</mark> Blueprint.</h1>
+        <p class="lede">
+          Entity-Relationship (ER) modeling, Enhanced ER (EER) hierarchies, constraint algebra, relational schema reduction, and UML Class Diagrams — built as six hands-on engineering minigames using the University and Company databases.
+        </p>
+        <nav class="jump-nav" aria-label="Workshop sections">
+          <a class="jump-link" href="#sec-1">01 Entities &amp; Attributes</a>
+          <a class="jump-link" href="#sec-2">02 Constraints &amp; Sets</a>
+          <a class="jump-link" href="#sec-3">03 EER &amp; Aggregation</a>
+          <a class="jump-link" href="#sec-4">04 Schema Reduction</a>
+          <a class="jump-link" href="#sec-5">05 UML Class Diagrams</a>
+          <a class="jump-link" href="#sec-6">06 Design Audit</a>
+        </nav>
+      </div>
+
+      <aside class="console-card" aria-label="Student mastery tracker">
+        <div class="console-top">
+          <div>
+            <div class="label-voice">Architect Score</div>
+            <div class="xp-readout" id="hud-xp">0 XP</div>
+          </div>
+          <span class="rank-badge" id="hud-rank">Novice Modeler</span>
+        </div>
+
+        <div class="console-metrics">
+          <div class="metric-tile">
+            <div class="label-voice">Streak</div>
+            <div class="metric-val" id="hud-streak">0</div>
+          </div>
+          <div class="metric-tile">
+            <div class="label-voice">Labs Cleared</div>
+            <div class="metric-val" id="hud-labs">0 / 6</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="label-voice" style="margin-bottom: var(--space-xs);">Module Mastery</div>
+          <div class="pip-track" aria-label="Completed modules">
+            <div class="pip" id="pip-0" title="01 Blueprint Sorter"></div>
+            <div class="pip" id="pip-1" title="02 Constraint Control"></div>
+            <div class="pip" id="pip-2" title="03 EER Architecture Lab"></div>
+            <div class="pip" id="pip-3" title="04 Schema Forger"></div>
+            <div class="pip" id="pip-4" title="05 UML Duel"></div>
+            <div class="pip" id="pip-5" title="06 Design Audit"></div>
+          </div>
+        </div>
+
+        <div class="console-actions">
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportCheatSheet()">Export Study Sheet</button>
+          <button type="button" class="btn btn-sm" id="reset-btn" onclick="handleResetProgress(this)">Reset Progress</button>
+        </div>
+        <div id="console-status" class="label-voice" aria-live="polite"></div>
+      </aside>
+    </header>
+
+    <!-- ================================================================
+         SECTION 01: ENTITY SETS, ATTRIBUTES & WEAK ENTITIES
+         ================================================================ -->
+    <section id="sec-1" class="section-open accent-blue reveal-item">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">01 · Entity Sets &amp; Attribute Anatomy</span>
+          <h2 class="section-title">Every database starts by separating nouns from their descriptors.</h2>
+        </div>
+        <p class="section-takeaway">
+          An <strong>entity</strong> is a distinguishable real-world object (John Smith, ProductX). An <strong>entity set</strong> groups entities sharing the same properties, while <strong>attributes</strong> carry descriptive values and keys.
+        </p>
+      </div>
+
+      <div class="split-2-1">
+        <div>
+          <p>
+            In the Chen ER notation used across database design, geometry encodes semantics before a single line of SQL is written. A <strong>strong entity set</strong> (such as <code>EMPLOYEE</code> or <code>STUDENT</code>) owns a primary key that uniquely identifies each instance on its own. A <strong>weak entity set</strong> (such as <code>SECTION</code> or <code>DEPENDENT</code>) lacks enough attributes for a global key — it borrows identity from an identifying owner via a <strong>discriminator</strong> (dashed underline) and a double-diamond relationship.
+          </p>
+          <p>
+            Attributes themselves divide into five structural types: <strong>simple</strong> (atomic, like <code>Salary</code>), <strong>composite</strong> (subdivisible, like <code>Name</code> into <code>Fname, Minit, Lname</code> or permanent address into <code>City, State, ZIP</code>), <strong>single-valued</strong> vs. <strong>multivalued</strong> (multiple phone numbers or <code>Dlocation</code>s), and <strong>derived</strong> (computed on read, like <code>age</code> from <code>Bdate</code>).
+          </p>
+        </div>
+
+        <div class="block">
+          <div class="label-voice" style="margin-bottom: var(--space-sm);">Visual Shape Grammar</div>
+          <div class="diagram-stage" style="min-height: 220px;">
+            <svg viewBox="0 0 360 220" role="img" aria-label="Chen ER symbols reference">
+              <!-- Strong Entity -->
+              <rect x="14" y="14" width="140" height="38" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="3"/>
+              <text x="84" y="38" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="13" fill="var(--on-surface)">STRONG ENTITY</text>
+
+              <!-- Weak Entity -->
+              <rect x="196" y="14" width="150" height="38" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>
+              <rect x="202" y="20" width="138" height="26" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <text x="271" y="37" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12" fill="var(--on-surface)">WEAK ENTITY</text>
+
+              <!-- Key Attribute -->
+              <ellipse cx="84" cy="96" rx="68" ry="22" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2.5"/>
+              <text x="84" y="100" text-anchor="middle" font-family="var(--font-mono)" font-weight="600" font-size="12" text-decoration="underline" fill="var(--on-primary-container)">Primary_Key</text>
+
+              <!-- Multivalued Attribute -->
+              <ellipse cx="271" cy="96" rx="74" ry="24" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>
+              <ellipse cx="271" cy="96" rx="67" ry="18" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <text x="271" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface)">{Multivalued}</text>
+
+              <!-- Derived Attribute -->
+              <ellipse cx="84" cy="166" rx="68" ry="22" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <text x="84" y="170" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--on-surface)">Derived()</text>
+
+              <!-- Discriminator -->
+              <ellipse cx="271" cy="166" rx="74" ry="22" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>
+              <text x="271" y="168" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface)">Discriminator</text>
+              <line x1="226" y1="173" x2="316" y2="173" stroke="var(--outline)" stroke-width="2" stroke-dasharray="4 3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- MINIGAME 1 -->
+      <div class="workshop-shell">
+        <div class="workshop-head">
+          <div>
+            <span class="tag tag-blue">Minigame 01</span>
+            <h3 style="margin-top: var(--space-xs); font-size: var(--subhead-size);">Blueprint Sorter: Classify the University &amp; Company Schemas</h3>
+          </div>
+          <div class="tag" id="mg1-progress">0 / 8 Wired</div>
+        </div>
+
+        <p style="font-size: 0.95rem; color: var(--on-surface-variant);">
+          Click a schema item on the left, then click the matching ER diagram symbol slot on the right. Every correct wire adds +15 XP and renders the construct into your live blueprint.
+        </p>
+
+        <div class="sorter-grid">
+          <div class="token-deck" id="mg1-deck" aria-label="Schema items to classify"></div>
+          <div>
+            <div class="slot-grid" id="mg1-slots" aria-label="ER notation slots"></div>
+            <div class="feedback-box" id="mg1-feedback" style="margin-top: var(--space-md);" aria-live="polite">
+              <div class="feedback-title">Awaiting Selection</div>
+              <div>Select any item from the left deck to begin wiring the schema.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 02: RELATIONSHIP CONSTRAINTS & DESIGN ISSUES
+         ================================================================ -->
+    <section id="sec-2" class="section-open accent-red reveal-item">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">02 · Relationship Constraints &amp; Cardinality</span>
+          <h2 class="section-title">Arrows and double lines decide which links are legal.</h2>
+        </div>
+        <p class="section-takeaway">
+          <strong>Cardinality ratio</strong> (1:1, 1:N, N:1, M:N) caps the maximum links an entity can hold; <strong>participation constraints</strong> (total vs. partial) set the minimum (1 vs. 0).
+        </p>
+      </div>
+
+      <div class="split-1-1">
+        <div class="block">
+          <div class="label-voice" style="margin-bottom: var(--space-xs);">Cardinality Notation (Chen / Korth)</div>
+          <p style="font-size: 0.95rem;">
+            In Korth's ER diagram convention, a <strong>directed line (→)</strong> pointing into an entity set means <em>"at most one"</em> (1), while an <strong>undirected line (—)</strong> means <em>"many"</em> (N). For example, if <code>advisor</code> has a directed arrow toward <code>instructor</code> and an undirected line toward <code>student</code>, each student has at most one advisor, while an instructor can advise many students (<strong>N:1</strong>).
+          </p>
+          <p style="font-size: 0.95rem;">
+            Relationships can also be <strong>recursive</strong> (like <code>EMPLOYEE</code> supervising <code>EMPLOYEE</code> via <code>Super_ssn</code> with role labels <em>supervisor</em> and <em>supervisee</em>) or <strong>non-binary / ternary</strong> when three entity sets interact simultaneously.
+          </p>
+        </div>
+
+        <div class="block">
+          <div class="label-voice" style="margin-bottom: var(--space-xs);">Participation &amp; Structural Min-Max</div>
+          <p style="font-size: 0.95rem;">
+            <strong>Total Participation (double line ═)</strong>: Every entity in the set must participate in at least one relationship instance (min = 1). In the Company database, every <code>EMPLOYEE</code> must be assigned to a <code>DEPARTMENT</code> (total), while only one employee manages a department (<strong>partial</strong> participation for most employees).
+          </p>
+          <p style="font-size: 0.95rem;">
+            <strong>Redundant Attribute Trap</strong>: If <code>student</code> already links to <code>department</code> via <code>stud_dept</code>, keeping <code>dept_name</code> as an attribute inside <code>student</code> duplicates relationship data and must be removed in the ER diagram.
+          </p>
+        </div>
+      </div>
+
+      <!-- MINIGAME 2 -->
+      <div class="workshop-shell">
+        <div class="workshop-head">
+          <div>
+            <span class="tag tag-ink">Minigame 02</span>
+            <h3 style="margin-top: var(--space-xs); font-size: var(--subhead-size);">Constraint Traffic Control: Set Mapping &amp; Challenge Mode</h3>
+          </div>
+          <div class="tag" id="mg2-progress">Challenge 1 / 5</div>
+        </div>
+
+        <div class="set-sim-grid">
+          <div>
+            <div class="controls-row" style="margin-bottom: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="mg2-scenario">Explore Scenario</label>
+                <select id="mg2-scenario" class="bauhaus-select" onchange="loadSetScenario(this.value)">
+                  <option value="works_in">Employee — Works_In — Dept (N:1, Total/Total)</option>
+                  <option value="advisor">Student — Advisor — Instructor (N:1, Partial/Partial)</option>
+                  <option value="works_on">Employee — Works_On — Project (M:N, Total/Total)</option>
+                  <option value="manages">Employee — Manages — Dept (1:1, Partial/Total)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mg2-ratio">Cardinality Ratio</label>
+                <select id="mg2-ratio" class="bauhaus-select" onchange="updateSetSandbox()">
+                  <option value="1:1">1 : 1 (→ R →)</option>
+                  <option value="1:N">1 : N (→ R —)</option>
+                  <option value="N:1" selected>N : 1 (— R →)</option>
+                  <option value="M:N">M : N (— R —)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mg2-part-l">Left Participation</label>
+                <select id="mg2-part-l" class="bauhaus-select" onchange="updateSetSandbox()">
+                  <option value="total">Total (══)</option>
+                  <option value="partial">Partial (──)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mg2-part-r">Right Participation</label>
+                <select id="mg2-part-r" class="bauhaus-select" onchange="updateSetSandbox()">
+                  <option value="total">Total (══)</option>
+                  <option value="partial">Partial (──)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="diagram-stage" style="min-height: 280px;">
+              <svg id="mg2-svg" viewBox="0 0 540 270" role="img" aria-label="Interactive entity set mapping diagram"></svg>
+            </div>
+            <div style="margin-top: var(--space-sm); display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+              <button type="button" class="btn btn-sm" onclick="toggleSampleEdge('add')">+ Add Valid Link</button>
+              <button type="button" class="btn btn-sm" onclick="toggleSampleEdge('conflict')">Inject Conflict Link</button>
+              <button type="button" class="btn btn-sm" onclick="toggleSampleEdge('reset')">Reset Edges</button>
+            </div>
+          </div>
+
+          <div class="block" style="display: grid; gap: var(--space-md);">
+            <div class="label-voice">5-Round Specification Duel</div>
+            <div id="mg2-prompt" style="font-weight: 600; font-size: 1rem;"></div>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin: 0;">
+              Configure the <strong>Cardinality Ratio</strong>, <strong>Left Participation</strong>, and <strong>Right Participation</strong> dropdowns on the left to match the specification above, then lock in your answer.
+            </p>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="checkMg2Challenge()">Lock In Constraint (+20 XP)</button>
+              <button type="button" class="btn" onclick="nextMg2Challenge()">Next Spec</button>
+            </div>
+            <div class="feedback-box" id="mg2-feedback" aria-live="polite">
+              <div class="feedback-title">Live Validator</div>
+              <div id="mg2-validator-text">All current instance edges satisfy the constraint rules.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 03: ENHANCED ER (EER) MODEL
+         ================================================================ -->
+    <section id="sec-3" class="section-open accent-yellow reveal-item">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">03 · Enhanced ER (EER): ISA &amp; Aggregation</span>
+          <h2 class="section-title">Subtypes inherit attributes; aggregation wraps whole relationships.</h2>
+        </div>
+        <p class="section-takeaway">
+          <strong>Specialization</strong> splits a superclass via an <code>ISA</code> triangle with disjointness and completeness rules. <strong>Aggregation</strong> lets a relationship act as an entity without redundant links.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        <div class="block">
+          <div class="label-voice" style="margin-bottom: var(--space-xs);">Specialization &amp; Generalization</div>
+          <p style="font-size: 0.95rem;">
+            <strong>Specialization</strong> is top-down (<code>PERSON</code> → <code>EMPLOYEE</code>, <code>STUDENT</code>); <strong>Generalization</strong> is bottom-up (<code>INSTRUCTOR</code> + <code>SECRETARY</code> → <code>EMPLOYEE</code>). Lower-level entity sets inherit all attributes and relationships of their parent.
+          </p>
+        </div>
+        <div class="block">
+          <div class="label-voice" style="margin-bottom: var(--space-xs);">Disjoint vs. Overlapping</div>
+          <p style="font-size: 0.95rem;">
+            <strong>Disjoint (d)</strong>: an entity belongs to <em>at most one</em> lower-level set (e.g., <code>instructor</code> vs. <code>secretary</code>). <strong>Overlapping (o)</strong>: an entity may belong to multiple subclasses at once (e.g., an <code>employee</code> who is also a <code>student</code>).
+          </p>
+        </div>
+        <div class="block">
+          <div class="label-voice" style="margin-bottom: var(--space-xs);">Total vs. Partial &amp; Aggregation</div>
+          <p style="font-size: 0.95rem;">
+            <strong>Total</strong> (double line) requires every superclass entity to belong to at least one subclass; <strong>Partial</strong> allows entities that belong to none. <strong>Aggregation</strong> encloses <code>student—proj_guide—instructor—project</code> so an <code>evaluation</code> links cleanly without repeating keys.
+          </p>
+        </div>
+      </div>
+
+      <!-- MINIGAME 3 -->
+      <div class="workshop-shell">
+        <div class="workshop-head">
+          <div>
+            <span class="tag tag-yellow">Minigame 03</span>
+            <h3 style="margin-top: var(--space-xs); font-size: var(--subhead-size);">ISA Architecture Lab: Constraint Tester &amp; Aggregation Toggle</h3>
+          </div>
+          <div class="tag" id="mg3-progress">0 / 4 Cases Tested</div>
+        </div>
+
+        <div class="eer-layout">
+          <div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-md);">
+              <div>
+                <div class="label-voice" style="margin-bottom: var(--space-xs);">Disjointness Rule</div>
+                <div class="toggle-pair">
+                  <button type="button" class="toggle-chip active" id="eer-disjoint-btn" onclick="setEerRule('disjoint', 'disjoint')">Disjoint (d)</button>
+                  <button type="button" class="toggle-chip" id="eer-overlap-btn" onclick="setEerRule('disjoint', 'overlapping')">Overlapping (o)</button>
+                </div>
+              </div>
+              <div>
+                <div class="label-voice" style="margin-bottom: var(--space-xs);">Completeness Rule</div>
+                <div class="toggle-pair">
+                  <button type="button" class="toggle-chip active" id="eer-partial-btn" onclick="setEerRule('complete', 'partial')">Partial (Single Line)</button>
+                  <button type="button" class="toggle-chip" id="eer-total-btn" onclick="setEerRule('complete', 'total')">Total (Double Line)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-stage" style="min-height: 250px;">
+              <svg id="mg3-svg" viewBox="0 0 460 245" role="img" aria-label="Interactive EER ISA hierarchy diagram"></svg>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="label-voice">University Rule Verification Cases</div>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin: 0;">
+              Set the <strong>Disjointness</strong> and <strong>Completeness</strong> switches on the left so the schema accurately models each University requirement, then click <strong>Test Case</strong> (+20 XP each):
+            </p>
+            <div id="mg3-cases" style="display: grid; gap: var(--space-sm);"></div>
+            <div class="feedback-box" id="mg3-feedback" aria-live="polite">
+              <div class="feedback-title">EER Inspector</div>
+              <div>Toggle the ISA switches and test any of the 4 University cases.</div>
+            </div>
+          </div>
+        </div>
+
+        <details class="bauhaus-details">
+          <summary>Interactive Look: Why Aggregation Beats Redundant Links (Student · Instructor · Project · Evaluation)</summary>
+          <div class="split-1-1" style="margin-top: var(--space-sm);">
+            <div>
+              <p style="font-size: 0.92rem;">
+                Suppose a <code>student</code> is guided by an <code>instructor</code> on a <code>project</code> (<code>proj_guide</code>), and that combination receives an <code>evaluation</code>. Without aggregation, linking <code>evaluation</code> directly to all three creates a 4-way relationship where every student-instructor-project triple could be stored twice—once in <code>proj_guide</code> and once in <code>eval_for</code>.
+              </p>
+              <div class="toggle-pair" style="margin-top: var(--space-sm);">
+                <button type="button" class="toggle-chip active" id="agg-on-btn" onclick="setAggregationView(true)">With Aggregation Box</button>
+                <button type="button" class="toggle-chip" id="agg-off-btn" onclick="setAggregationView(false)">Without Aggregation (Redundant)</button>
+              </div>
+            </div>
+            <div class="diagram-stage" style="min-height: 175px;">
+              <svg id="agg-svg" viewBox="0 0 380 175" role="img" aria-label="EER aggregation comparison"></svg>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 04: REDUCTION TO RELATIONAL SCHEMAS
+         ================================================================ -->
+    <section id="sec-4" class="section-open accent-black reveal-item">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">04 · Reduction to Relational Schemas</span>
+          <h2 class="section-title">Diagrams compile into tables, foreign keys, and composite keys.</h2>
+        </div>
+        <p class="section-takeaway">
+          Every ER construct maps deterministically to SQL tables: multivalued attributes split out, weak entities absorb their owner's key, and M:N relationships become junction tables.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ER / EER Construct</th>
+              <th>Relational Mapping Rule</th>
+              <th>Course Schema Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Strong Entity Set</strong></td>
+              <td>One table; composite attributes flattened into atomic columns; PK stays PK.</td>
+              <td><code>EMPLOYEE(Ssn, Fname, Minit, Lname, Bdate, Address, Sex, Salary)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Multivalued Attribute</strong></td>
+              <td>Separate table containing owner's PK + multivalued column; both together form the PK.</td>
+              <td><code>DEPT_LOCATIONS(<u>Dnumber</u>, <u>Dlocation</u>)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Weak Entity Set</strong></td>
+              <td>Separate table combining owner's PK (as FK) + discriminator as composite PK.</td>
+              <td><code>DEPENDENT(<u>Essn</u>, <u>Dependent_name</u>, Sex, Bdate, Relationship)</code></td>
+            </tr>
+            <tr>
+              <td><strong>1:N / N:1 Relationship</strong></td>
+              <td>No new table needed; add the 1-side's PK as a Foreign Key on the N-side table.</td>
+              <td><code>EMPLOYEE(..., Dno)</code> references <code>DEPARTMENT(Dnumber)</code></td>
+            </tr>
+            <tr>
+              <td><strong>M:N Relationship</strong></td>
+              <td>New junction table with PKs from both entities + any descriptive attributes.</td>
+              <td><code>WORKS_ON(<u>Essn</u>, <u>Pno</u>, Hours)</code></td>
+            </tr>
+            <tr>
+              <td><strong>EER Specialization</strong></td>
+              <td><strong>Method 1:</strong> Superclass table + Subclass tables (each inherits superclass PK). <strong>Method 2</strong> (Total &amp; Disjoint): Subclass tables carry all attributes; no superclass table.</td>
+              <td><code>PERSON(ID, name)</code> + <code>INSTRUCTOR(ID, salary)</code> + <code>STUDENT(ID, tot_cred)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Aggregation</strong></td>
+              <td>Table with PK of aggregated relationship + PK of associated entity + descriptive attrs.</td>
+              <td><code>eval_for(<u>s_ID</u>, <u>i_ID</u>, <u>project_id</u>, <u>evaluation_id</u>)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- MINIGAME 4 -->
+      <div class="workshop-shell">
+        <div class="workshop-head">
+          <div>
+            <span class="tag tag-ink">Minigame 04</span>
+            <h3 style="margin-top: var(--space-xs); font-size: var(--subhead-size);">Schema Forger: Reduce 5 ER Blueprints into SQL DDL</h3>
+          </div>
+          <div class="tag" id="mg4-progress">Forge 1 / 5</div>
+        </div>
+
+        <div class="forger-grid">
+          <div style="display: grid; gap: var(--space-md);">
+            <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;" id="mg4-level-tabs"></div>
+
+            <div class="diagram-stage" style="min-height: 180px;">
+              <svg id="mg4-er-svg" viewBox="0 0 420 175" role="img" aria-label="ER snippet to reduce to SQL"></svg>
+            </div>
+
+            <div>
+              <div class="label-voice" style="margin-bottom: var(--space-xs);">1. Choose Table Strategy</div>
+              <div class="choice-pills" id="mg4-strat-choices"></div>
+            </div>
+
+            <div>
+              <div class="label-voice" style="margin-bottom: var(--space-xs);">2. Select Primary Key &amp; Foreign Key Placement</div>
+              <div class="choice-pills" id="mg4-key-choices"></div>
+            </div>
+
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="verifySchemaForge()">Compile &amp; Verify SQL (+25 XP)</button>
+              <button type="button" class="btn" onclick="nextSchemaForge()">Next Blueprint</button>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="label-voice">Live Compiled SQL Preview</div>
+            <pre class="ddl-console" id="mg4-ddl-preview"></pre>
+            <div class="feedback-box" id="mg4-feedback" aria-live="polite">
+              <div class="feedback-title">Compiler Output</div>
+              <div>Select a table strategy and key design, then click Compile &amp; Verify SQL.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 05: UML CLASS DIAGRAMS
+         ================================================================ -->
+    <section id="sec-5" class="section-open accent-blue reveal-item">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">05 · UML Class Diagrams</span>
+          <h2 class="section-title">Object-oriented blueprints flip where multiplicity sits.</h2>
+        </div>
+        <p class="section-takeaway">
+          UML Class Diagrams model both data and behavior in three-compartment boxes — using <strong>Association Classes</strong> for relationship attributes, hollow arrows for ISA, and filled diamonds for existence-dependent composition.
+        </p>
+      </div>
+
+      <div class="uml-grid">
+        <div class="block">
+          <div class="label-voice" style="margin-bottom: var(--space-sm);">ER-to-UML Concept Dictionary</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ER / EER Term</th>
+                  <th>UML Class Equivalent</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Entity Set</td>
+                  <td><strong>Class</strong> (Name / Attributes / Operations)</td>
+                </tr>
+                <tr>
+                  <td>Relationship with Attributes (e.g. <code>WORKS_ON.Hours</code>)</td>
+                  <td><strong>Association Class</strong> attached by a dashed line</td>
+                </tr>
+                <tr>
+                  <td>Weak Entity Ownership (<code>COURSE</code> → <code>SECTION</code>)</td>
+                  <td><strong>Composition (◆)</strong> — filled diamond on owner side</td>
+                </tr>
+                <tr>
+                  <td>ISA Specialization</td>
+                  <td><strong>Generalization</strong> — hollow triangle (▷) pointing to superclass</td>
+                </tr>
+                <tr>
+                  <td>Visibility Modifiers</td>
+                  <td><code>+</code> public · <code>-</code> private · <code>#</code> protected</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="uml-box">
+          <div class="uml-comp uml-head">Employee (Company Schema)</div>
+          <div class="uml-comp">
+            - ssn : char(9) {id}<br>
+            + name : NameType<br>
+            - salary : decimal(10,2)<br>
+            + /age : int {derived}
+          </div>
+          <div class="uml-comp">
+            + assignDepartment(dno : int) : void<br>
+            + getTotalHours() : decimal
+          </div>
+        </div>
+      </div>
+
+      <!-- MINIGAME 5 -->
+      <div class="workshop-shell">
+        <div class="workshop-head">
+          <div>
+            <span class="tag tag-blue">Minigame 05</span>
+            <h3 style="margin-top: var(--space-xs); font-size: var(--subhead-size);">ER ↔ UML Multiplicity &amp; Symbol Duel</h3>
+          </div>
+          <div class="tag" id="mg5-progress">0 / 4 Translated</div>
+        </div>
+
+        <p style="font-size: 0.95rem; color: var(--on-surface-variant);">
+          Watch the classic UML trap: in UML Class Diagrams, multiplicity on the <strong>far end</strong> of an association tells how many instances of that far class link to one instance of the near class. Complete the 4 translations below (+20 XP each).
+        </p>
+
+        <div class="uml-grid">
+          <div>
+            <div class="label-voice" style="margin-bottom: var(--space-xs);">Select UML Translation Task</div>
+            <div class="choice-pills" id="mg5-task-pills" style="margin-bottom: var(--space-md);"></div>
+            <div class="diagram-stage" style="min-height: 200px;">
+              <svg id="mg5-svg" viewBox="0 0 460 195" role="img" aria-label="ER to UML side by side comparison"></svg>
+            </div>
+          </div>
+
+          <div class="block" style="display: grid; gap: var(--space-md);">
+            <div class="label-voice" id="mg5-task-title">Task 1</div>
+            <p id="mg5-task-desc" style="font-size: 0.95rem; margin: 0;"></p>
+            <div class="controls-row">
+              <div class="field-group">
+                <label class="field-label" for="mg5-left-mult">Left End Symbol / Mult</label>
+                <select id="mg5-left-mult" class="bauhaus-select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mg5-conn-type">Connector Type</label>
+                <select id="mg5-conn-type" class="bauhaus-select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mg5-right-mult">Right End Symbol / Mult</label>
+                <select id="mg5-right-mult" class="bauhaus-select"></select>
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" onclick="verifyUmlDuel()">Verify UML Diagram (+20 XP)</button>
+            </div>
+            <div class="feedback-box" id="mg5-feedback" aria-live="polite">
+              <div class="feedback-title">UML Translator</div>
+              <div>Choose the exact multiplicities and connector for the active ER diagram.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 06: BOSS GAUNTLET — DESIGN AUDIT
+         ================================================================ -->
+    <section id="sec-6" class="section-open accent-red reveal-item">
+      <div class="section-header-grid">
+        <div>
+          <span class="kicker">06 · Final Boss Gauntlet · ER Design Decisions</span>
+          <h2 class="section-title">Catch the modeling bug before it ships to production.</h2>
+        </div>
+        <p class="section-takeaway">
+          Good data modeling hinges on judgment: attribute vs. entity set, binary vs. ternary relationships, eliminating redundancy, and knowing when null values break keys.
+        </p>
+      </div>
+
+      <div class="workshop-shell">
+        <div class="workshop-head">
+          <div>
+            <span class="tag tag-ink">Minigame 06 · 8 Questions</span>
+            <h3 style="margin-top: var(--space-xs); font-size: var(--subhead-size);">Schema Design Audit Gauntlet</h3>
+          </div>
+          <div class="tag" id="mg6-progress">Question 1 / 8</div>
+        </div>
+
+        <div id="mg6-question-text" style="font-family: var(--font-headline); font-weight: 700; font-size: var(--subhead-size);"></div>
+        <div id="mg6-code-context" class="ddl-console" style="display: none;"></div>
+        <div class="audit-options" id="mg6-options"></div>
+
+        <div class="feedback-box" id="mg6-feedback" aria-live="polite">
+          <div class="feedback-title">Audit Verdict</div>
+          <div>Pick the strongest modeling decision to earn +25 XP (plus streak bonus).</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" class="btn" onclick="prevAuditQuestion()">Previous</button>
+          <button type="button" class="btn btn-primary" onclick="nextAuditQuestion()">Next Question</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- FOOTER / SOURCES -->
+    <footer style="display: grid; gap: var(--space-sm); padding-bottom: var(--space-2xl);">
+      <div class="label-voice">Sources &amp; Grounding</div>
+      <p style="font-size: 0.9rem; color: var(--on-surface-variant); max-width: 78ch;">
+        Built from the CSEG2072 Database Management Systems curriculum (Unit II: Data Modelling &amp; Lab Experiments for the University and Company schemas), Silberschatz, Korth, and Sudarshan (<em>Database System Concepts</em>, Chapter 6: Entity-Relationship Model), and Elmasri and Navathe (<em>Fundamentals of Database Systems</em>). Progress persists locally via the notebook runtime state API.
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ======================================================================
+       STATE & PERSISTENCE (notebookAppApi)
+       ====================================================================== */
+    const DEFAULT_STATE = {
+      xp: 0,
+      streak: 0,
+      mg1Solved: [],
+      mg2Solved: [],
+      mg3Solved: [],
+      mg4Solved: [],
+      mg5Solved: [],
+      mg6Answers: {},
+      mg2Idx: 0,
+      mg4Idx: 0,
+      mg5Idx: 0,
+      mg6Idx: 0
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let mg1SelectedToken = null;
+    let mg2CustomEdges = [];
+    let mg3Rules = { disjoint: 'disjoint', complete: 'partial' };
+    let mg3ShowAgg = true;
+    let mg4Selection = { strat: 0, key: 0 };
+
+    function getRankName(xp) {
+      if (xp >= 450) return `EER Mastermind`;
+      if (xp >= 300) return `Relational Purist`;
+      if (xp >= 150) return `Schema Crafter`;
+      return `Novice Modeler`;
+    }
+
+    function countClearedLabs() {
+      let cleared = 0;
+      if (appState.mg1Solved.length >= 8) cleared++;
+      if (appState.mg2Solved.length >= 5) cleared++;
+      if (appState.mg3Solved.length >= 4) cleared++;
+      if (appState.mg4Solved.length >= 5) cleared++;
+      if (appState.mg5Solved.length >= 4) cleared++;
+      if (Object.keys(appState.mg6Answers).length >= 8) cleared++;
+      return cleared;
+    }
+
+    function updateHUD() {
+      const xpEl = document.getElementById('hud-xp');
+      const rankEl = document.getElementById('hud-rank');
+      const streakEl = document.getElementById('hud-streak');
+      const labsEl = document.getElementById('hud-labs');
+      if (xpEl) xpEl.textContent = `${appState.xp} XP`;
+      if (rankEl) rankEl.textContent = getRankName(appState.xp);
+      if (streakEl) streakEl.textContent = `${appState.streak}`;
+      if (labsEl) labsEl.textContent = `${countClearedLabs()} / 6`;
+
+      const flags = [
+        appState.mg1Solved.length >= 8,
+        appState.mg2Solved.length >= 5,
+        appState.mg3Solved.length >= 4,
+        appState.mg4Solved.length >= 5,
+        appState.mg5Solved.length >= 4,
+        Object.keys(appState.mg6Answers).length >= 8
+      ];
+      for (let i = 0; i < 6; i++) {
+        const pip = document.getElementById(`pip-${i}`);
+        if (pip) {
+          if (flags[i]) pip.classList.add('done');
+          else pip.classList.remove('done');
+        }
+      }
+    }
+
+    async function saveState() {
+      updateHUD();
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        console.warn(`State save skipped:`, err);
+      }
+    }
+
+    function awardXP(basePoints) {
+      appState.streak += 1;
+      const bonus = Math.min(appState.streak - 1, 4) * 5;
+      appState.xp += basePoints + bonus;
+      return bonus;
+    }
+
+    function breakStreak() {
+      appState.streak = 0;
+    }
+
+    function setFeedback(id, ok, title, msg) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.className = `feedback-box ${ok === true ? 'ok' : ok === false ? 'bad' : ''}`;
+      box.innerHTML = `<div class="feedback-title">${title}</div><div>${msg}</div>`;
+    }
+
+    function handleResetProgress(btn) {
+      const status = document.getElementById('console-status');
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click Again to Confirm Reset`;
+        if (status) status.textContent = `Warning: next click clears XP and lab progress.`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reset Progress`;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      mg1SelectedToken = null;
+      mg2CustomEdges = [];
+      saveState();
+      renderMg1();
+      loadMg2Challenge(0);
+      renderMg3Cases();
+      renderMg4();
+      renderMg5();
+      renderMg6();
+      if (status) status.textContent = `All workshop progress reset.`;
+    }
+
+    function exportCheatSheet() {
+      const content = [
+        `CSEG2072 DBMS — UNIT II DATA MODELLING STUDY SHEET`,
+        `Architect Score: ${appState.xp} XP (${getRankName(appState.xp)})`,
+        `================================================================`,
+        ``,
+        `1. ER ENTITY & ATTRIBUTE GRAMMAR`,
+        `- Strong Entity: Rectangle. Has its own Primary Key (underlined).`,
+        `- Weak Entity: Double Rectangle. Identified by Owner PK + Discriminator (dashed underline).`,
+        `- Composite Attribute: Subdivisible (e.g., Name -> Fname, Minit, Lname).`,
+        `- Multivalued Attribute: Double Oval (e.g., {phone_numbers}, {Dlocation}).`,
+        `- Derived Attribute: Dashed Oval (e.g., age computed from date_of_birth).`,
+        ``,
+        `2. CONSTRAINTS & CARDINALITY (KORTH ARROW NOTATION)`,
+        `- Directed arrow (->): At most ONE (1). Undirected line (--): MANY (N).`,
+        `- Total Participation (double line ==): Every entity participates (min = 1).`,
+        `- Partial Participation (single line --): Participation optional (min = 0).`,
+        ``,
+        `3. ENHANCED ER (EER)`,
+        `- ISA Triangle: Specialization (top-down) / Generalization (bottom-up) + Attribute Inheritance.`,
+        `- Disjoint (d) vs Overlapping (o); Total vs Partial completeness.`,
+        `- Aggregation: Wraps a relationship + entities so higher-level relationships avoid redundant keys.`,
+        ``,
+        `4. REDUCTION TO RELATIONAL SCHEMAS (SQL)`,
+        `- Strong Entity -> Table(PK, flattened composite cols).`,
+        `- Multivalued Attr -> Separate Table(Owner_PK, Attr) with both as composite PK.`,
+        `- Weak Entity -> Table(Owner_PK, Discriminator, ...) with composite PK.`,
+        `- 1:N Relationship -> Put 1-side PK as Foreign Key inside the N-side table.`,
+        `- M:N Relationship -> New junction table(PK_A, PK_B, descriptive_attrs).`,
+        `- EER Method 1 -> Superclass table + Subclass tables sharing PK.`,
+        `- EER Method 2 (Total & Disjoint) -> Subclass tables inherit all superclass attrs.`,
+        ``,
+        `5. UML CLASS DIAGRAMS`,
+        `- 3 Compartments: Class Name | Attributes (+ pub, - priv, # prot) | Operations.`,
+        `- Relationship Attributes -> Association Class (dashed link).`,
+        `- Weak Entity Ownership -> Composition (filled diamond ◆ on owner side).`,
+        `- Multiplicity sits on the OPPOSITE end from the source class.`
+      ].join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'dbms-unit2-er-eer-uml-notes.txt'
+        });
+        const status = document.getElementById('console-status');
+        if (status) status.textContent = `Study sheet downloaded.`;
+      } else {
+        const status = document.getElementById('console-status');
+        if (status) status.textContent = `Download API ready inside Notebook runtime.`;
+      }
+    }
+
+    /* ======================================================================
+       MINIGAME 1: BLUEPRINT SORTER
+       ====================================================================== */
+    const MG1_ITEMS = [
+      { id: `i1`, label: `EMPLOYEE.Ssn`, detail: `Uniquely identifies each employee`, target: `pk`, explain: `Ssn is underlined because it is a single-attribute Primary Key.` },
+      { id: `i2`, label: `DEPENDENT (insurance record)`, detail: `Cannot exist without an EMPLOYEE`, target: `weak`, explain: `DEPENDENT has no global key of its own — it is a Weak Entity (double rectangle).` },
+      { id: `i3`, label: `DEPENDENT.Dependent_name`, detail: `Unique only within one employee's family`, target: `disc`, explain: `Dependent_name is the Discriminator (partial key, dashed underline) inside DEPENDENT.` },
+      { id: `i4`, label: `EMPLOYEE.Name (Fname, Minit, Lname)`, detail: `Splits into sub-parts`, target: `comp`, explain: `Name branches into sub-attributes — a Composite Attribute.` },
+      { id: `i5`, label: `DEPARTMENT.Dlocation`, detail: `Research has Bellaire, Houston, Sugarland`, target: `multi`, explain: `A department can have multiple locations — a Multivalued Attribute (double oval).` },
+      { id: `i6`, label: `STUDENT.age`, detail: `Computed from birth_date`, target: `derived`, explain: `Age is calculated on demand from Bdate — a Derived Attribute (dashed oval).` },
+      { id: `i7`, label: `COURSE`, detail: `Unique course_number, independent existence`, target: `strong`, explain: `COURSE exists independently with a unique key — a Strong Entity (single rectangle).` },
+      { id: `i8`, label: `SECTION.sec_id`, detail: `1, 2, 3... only unique per course & semester`, target: `disc`, explain: `sec_id distinguishes sections of the same course — a Discriminator (dashed underline).` }
+    ];
+
+    const MG1_SLOTS = [
+      { id: `strong`, name: `Strong Entity`, hint: `Single Rectangle`, svg: `<rect x="15" y="10" width="90" height="30" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="60" y="29" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">ENTITY</text>` },
+      { id: `weak`, name: `Weak Entity`, hint: `Double Rectangle`, svg: `<rect x="12" y="8" width="96" height="34" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><rect x="17" y="13" width="86" height="24" fill="none" stroke="var(--outline)" stroke-width="2"/><text x="60" y="29" text-anchor="middle" font-size="9" font-family="var(--font-headline)" font-weight="700">WEAK</text>` },
+      { id: `pk`, name: `Primary Key`, hint: `Solid Underline`, svg: `<ellipse cx="60" cy="25" rx="46" ry="17" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/><text x="60" y="29" text-anchor="middle" font-size="10" font-family="var(--font-mono)" text-decoration="underline">key_id</text>` },
+      { id: `disc`, name: `Discriminator`, hint: `Dashed Underline`, svg: `<ellipse cx="60" cy="25" rx="48" ry="17" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="60" y="27" text-anchor="middle" font-size="9" font-family="var(--font-mono)">disc_id</text><line x1="34" y1="32" x2="86" y2="32" stroke="var(--outline)" stroke-width="2" stroke-dasharray="4 3"/>` },
+      { id: `comp`, name: `Composite Attr`, hint: `Branching Oval`, svg: `<ellipse cx="60" cy="14" rx="34" ry="10" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><line x1="45" y1="24" x2="26" y2="36" stroke="var(--outline)" stroke-width="2"/><line x1="75" y1="24" x2="94" y2="36" stroke="var(--outline)" stroke-width="2"/><circle cx="24" cy="40" r="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><circle cx="96" cy="40" r="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>` },
+      { id: `multi`, name: `Multivalued Attr`, hint: `Double Oval`, svg: `<ellipse cx="60" cy="25" rx="48" ry="18" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><ellipse cx="60" cy="25" rx="42" ry="13" fill="none" stroke="var(--outline)" stroke-width="2"/><text x="60" y="29" text-anchor="middle" font-size="9" font-family="var(--font-mono)">{vals}</text>` },
+      { id: `derived`, name: `Derived Attr`, hint: `Dashed Oval`, svg: `<ellipse cx="60" cy="25" rx="46" ry="17" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" stroke-dasharray="5 3"/><text x="60" y="29" text-anchor="middle" font-size="9" font-family="var(--font-mono)">age()</text>` }
+    ];
+
+    function renderMg1() {
+      const deck = document.getElementById('mg1-deck');
+      const slots = document.getElementById('mg1-slots');
+      const prog = document.getElementById('mg1-progress');
+      if (!deck || !slots || !prog) return;
+
+      prog.textContent = `${appState.mg1Solved.length} / ${MG1_ITEMS.length} Wired`;
+
+      deck.innerHTML = MG1_ITEMS.map((item) => {
+        const isSolved = appState.mg1Solved.includes(item.id);
+        const isSel = mg1SelectedToken === item.id;
+        return `
+          <button type="button"
+            class="token-card ${isSolved ? 'solved' : ''} ${isSel ? 'selected' : ''}"
+            ${isSolved ? 'disabled' : ''}
+            onclick="selectMg1Token('${item.id}')">
+            <div>
+              <div style="font-weight: 600; font-family: var(--font-mono); font-size: 0.9rem;">${item.label}</div>
+              <div style="font-size: 0.82rem; color: var(--on-surface-variant);">${item.detail}</div>
+            </div>
+            <span class="tag ${isSolved ? 'tag-positive' : isSel ? 'tag-ink' : ''}">${isSolved ? 'Wired' : isSel ? 'Active' : 'Pick'}</span>
+          </button>
+        `;
+      }).join('');
+
+      slots.innerHTML = MG1_SLOTS.map((slot) => `
+        <button type="button" class="slot-btn" onclick="placeMg1Token('${slot.id}')">
+          <svg width="120" height="50" viewBox="0 0 120 50" aria-hidden="true">${slot.svg}</svg>
+          <div style="font-family: var(--font-label); font-weight: 700; font-size: 0.8rem; text-transform: uppercase;">${slot.name}</div>
+          <div style="font-size: 0.78rem; color: var(--on-surface-variant);">${slot.hint}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectMg1Token(id) {
+      mg1SelectedToken = id;
+      renderMg1();
+      const item = MG1_ITEMS.find((x) => x.id === id);
+      if (item) {
+        setFeedback(`mg1-feedback`, null, `Selected: ${item.label}`, `Now click the ER notation slot that represents "${item.detail}".`);
+      }
+    }
+
+    function placeMg1Token(slotId) {
+      if (!mg1SelectedToken) {
+        setFeedback(`mg1-feedback`, false, `Pick an Item First`, `Click any schema item in the left list before selecting an ER notation slot.`);
+        return;
+      }
+      const item = MG1_ITEMS.find((x) => x.id === mg1SelectedToken);
+      if (!item) return;
+
+      if (item.target === slotId) {
+        if (!appState.mg1Solved.includes(item.id)) {
+          appState.mg1Solved.push(item.id);
+          const bonus = awardXP(15);
+          saveState();
+          setFeedback(`mg1-feedback`, true, `Wired (+${15 + bonus} XP)`, item.explain);
+        }
+        mg1SelectedToken = null;
+        renderMg1();
+      } else {
+        breakStreak();
+        saveState();
+        const chosen = MG1_SLOTS.find((s) => s.id === slotId);
+        setFeedback(`mg1-feedback`, false, `Mismatch — Try Again`, `${item.label} (${item.detail}) is not a ${chosen ? chosen.name : slotId}. Hint: look at whether it has independent uniqueness or computes from another field.`);
+      }
+    }
+
+    /* ======================================================================
+       MINIGAME 2: CARDINALITY & SET MAPPING SIMULATOR
+       ====================================================================== */
+    const MG2_SCENARIOS = {
+      works_in: {
+        leftName: `EMPLOYEE`, rightName: `DEPARTMENT`, relName: `Works_In`,
+        leftNodes: [`Smith`, `Wong`, `Zelaya`, `Borg`],
+        rightNodes: [`Research`, `Admin`, `HQ`],
+        edges: [[0, 0], [1, 0], [2, 1], [3, 2]],
+        ratio: `N:1`, partL: `total`, partR: `total`
+      },
+      advisor: {
+        leftName: `STUDENT`, rightName: `INSTRUCTOR`, relName: `Advisor`,
+        leftNodes: [`Peltier`, `Shankar`, `Brandt`, `Chavez`],
+        rightNodes: [`Einstein`, `Wu`, `Katz`],
+        edges: [[0, 0], [1, 0], [2, 1]],
+        ratio: `N:1`, partL: `partial`, partR: `partial`
+      },
+      works_on: {
+        leftName: `EMPLOYEE`, rightName: `PROJECT`, relName: `Works_On`,
+        leftNodes: [`Smith`, `Wong`, `English`, `Wallace`],
+        rightNodes: [`ProductX`, `ProductY`, `Reorg`],
+        edges: [[0, 0], [0, 1], [1, 1], [2, 0], [2, 1], [3, 2]],
+        ratio: `M:N`, partL: `total`, partR: `total`
+      },
+      manages: {
+        leftName: `EMPLOYEE`, rightName: `DEPARTMENT`, relName: `Manages`,
+        leftNodes: [`Wong`, `Wallace`, `Borg`, `Smith`],
+        rightNodes: [`Research`, `Admin`, `HQ`],
+        edges: [[0, 0], [1, 1], [2, 2]],
+        ratio: `1:1`, partL: `partial`, partR: `total`
+      }
+    };
+
+    const MG2_CHALLENGES = [
+      {
+        id: `c1`,
+        prompt: `Company Spec 1: "An employee is assigned to exactly ONE department (must belong to one), and a department has MANY employees (each dept has at least one)."`,
+        scenario: `works_in`, ratio: `N:1`, partL: `total`, partR: `total`,
+        explain: `Many employees map to one department (N:1), and both sides require participation (Total / Total).`
+      },
+      {
+        id: `c2`,
+        prompt: `Company Spec 2: "Each department is managed by ONE employee (every dept has a manager), and an employee manages at most ONE department (many employees manage none)."`,
+        scenario: `manages`, ratio: `1:1`, partL: `partial`, partR: `total`,
+        explain: `Manages is 1:1. Participation is Partial on EMPLOYEE (not everyone is a manager) and Total on DEPARTMENT (every dept has a manager).`
+      },
+      {
+        id: `c3`,
+        prompt: `Company Spec 3: "An employee may work on SEVERAL projects, and a project involves SEVERAL employees. Every employee works on at least one project and every project has workers."`,
+        scenario: `works_on`, ratio: `M:N`, partL: `total`, partR: `total`,
+        explain: `Many-to-many (M:N) with Total participation on both sides.`
+      },
+      {
+        id: `c4`,
+        prompt: `University Spec 4: "A student has at most ONE advisor, while an instructor can advise MANY students. Some students have no advisor yet, and some instructors advise nobody."`,
+        scenario: `advisor`, ratio: `N:1`, partL: `partial`, partR: `partial`,
+        explain: `Directed arrow toward INSTRUCTOR (N:1) with Partial participation on both sides.`
+      },
+      {
+        id: `c5`,
+        prompt: `University Spec 5: "A weak entity SECTION belongs to exactly ONE COURSE (must belong to a course), while a COURSE can have MANY sections (a brand-new course might have 0 sections yet)."`,
+        scenario: `works_in`, ratio: `N:1`, partL: `total`, partR: `partial`,
+        explain: `Weak entity SECTION has Total participation in its identifying relationship, while COURSE is Partial!`
+      }
+    ];
+
+    function loadSetScenario(key) {
+      const sc = MG2_SCENARIOS[key];
+      if (!sc) return;
+      mg2CustomEdges = sc.edges.map((e) => [e[0], e[1]]);
+      const rEl = document.getElementById('mg2-ratio');
+      const lEl = document.getElementById('mg2-part-l');
+      const rPEl = document.getElementById('mg2-part-r');
+      if (rEl) rEl.value = sc.ratio;
+      if (lEl) lEl.value = sc.partL;
+      if (rPEl) rPEl.value = sc.partR;
+      updateSetSandbox();
+    }
+
+    function toggleSampleEdge(mode) {
+      const keyEl = document.getElementById('mg2-scenario');
+      const sc = MG2_SCENARIOS[keyEl ? keyEl.value : 'works_in'];
+      if (!sc) return;
+      if (mode === 'reset') {
+        mg2CustomEdges = sc.edges.map((e) => [e[0], e[1]]);
+      } else if (mode === 'conflict') {
+        // Add an extra edge from node 0 to node 1 or node 2 to trigger cardinality violation in 1:1 / N:1
+        const cand = [0, 1];
+        const exists = mg2CustomEdges.some((e) => e[0] === cand[0] && e[1] === cand[1]);
+        mg2CustomEdges.push(exists ? [1, 2] : cand);
+      } else if (mode === 'add') {
+        // Find an unlinked node if possible
+        const usedL = new Set(mg2CustomEdges.map((e) => e[0]));
+        let added = false;
+        for (let i = 0; i < sc.leftNodes.length; i++) {
+          if (!usedL.has(i)) {
+            mg2CustomEdges.push([i, i % sc.rightNodes.length]);
+            added = true;
+            break;
+          }
+        }
+        if (!added) mg2CustomEdges.push([sc.leftNodes.length - 1, 0]);
+      }
+      updateSetSandbox();
+    }
+
+    function updateSetSandbox() {
+      const svg = document.getElementById('mg2-svg');
+      const keyEl = document.getElementById('mg2-scenario');
+      const ratioEl = document.getElementById('mg2-ratio');
+      const partLEl = document.getElementById('mg2-part-l');
+      const partREl = document.getElementById('mg2-part-r');
+      if (!svg || !keyEl || !ratioEl || !partLEl || !partREl) return;
+
+      const sc = MG2_SCENARIOS[keyEl.value] || MG2_SCENARIOS.works_in;
+      const ratio = ratioEl.value;
+      const partL = partLEl.value;
+      const partR = partREl.value;
+
+      // Count degrees
+      const degL = sc.leftNodes.map(() => 0);
+      const degR = sc.rightNodes.map(() => 0);
+      mg2CustomEdges.forEach(([l, r]) => {
+        if (degL[l] !== undefined) degL[l]++;
+        if (degR[r] !== undefined) degR[r]++;
+      });
+
+      const leftMaxOne = ratio === '1:1' || ratio === 'N:1'; // Wait: N:1 means Left (N) maps to at most ONE Right! So each Left node has max 1 outgoing edge.
+      const leftNodeCap = (ratio === '1:1' || ratio === 'N:1') ? 1 : 99;
+      const rightNodeCap = (ratio === '1:1' || ratio === '1:N') ? 1 : 99;
+
+      const violations = [];
+      degL.forEach((d, idx) => {
+        if (d > leftNodeCap) violations.push(`${sc.leftNodes[idx]} has ${d} links (violates max 1)`);
+        if (partL === 'total' && d === 0) violations.push(`${sc.leftNodes[idx]} has 0 links (violates Total participation)`);
+      });
+      degR.forEach((d, idx) => {
+        if (d > rightNodeCap) violations.push(`${sc.rightNodes[idx]} has ${d} links (violates max 1)`);
+        if (partR === 'total' && d === 0) violations.push(`${sc.rightNodes[idx]} has 0 links (violates Total participation)`);
+      });
+
+      const valText = document.getElementById('mg2-validator-text');
+      const fbBox = document.getElementById('mg2-feedback');
+      if (valText && fbBox) {
+        if (violations.length === 0) {
+          fbBox.className = `feedback-box ok`;
+          valText.innerHTML = `<strong>Valid Instance Set:</strong> All edges obey <code>${ratio}</code> with ${partL} / ${partR} participation.`;
+        } else {
+          fbBox.className = `feedback-box bad`;
+          valText.innerHTML = `<strong>Constraint Violation:</strong> ${violations.join('; ')}.`;
+        }
+      }
+
+      // Draw ER Header Bar + Set Mapping Diagram below
+      const leftArrow = (ratio === '1:1' || ratio === '1:N'); // arrow points left if left side is 1
+      const rightArrow = (ratio === '1:1' || ratio === 'N:1'); // arrow points right if right side is 1
+
+      let out = ``;
+      // Top ER schematic
+      out += `<rect x="20" y="14" width="125" height="34" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>`;
+      out += `<text x="82" y="36" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12" fill="var(--on-surface)">${sc.leftName}</text>`;
+
+      // Left line(s)
+      if (partL === 'total') {
+        out += `<line x1="145" y1="28" x2="215" y2="28" stroke="var(--outline)" stroke-width="2"/>`;
+        out += `<line x1="145" y1="34" x2="215" y2="34" stroke="var(--outline)" stroke-width="2"/>`;
+      } else {
+        out += `<line x1="145" y1="31" x2="215" y2="31" stroke="var(--outline)" stroke-width="2.5"/>`;
+      }
+      if (leftArrow) {
+        out += `<polygon points="145,31 157,24 157,38" fill="var(--outline)"/>`;
+      }
+
+      // Diamond
+      out += `<polygon points="270,10 325,31 270,52 215,31" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2.5"/>`;
+      out += `<text x="270" y="35" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="11" fill="var(--on-primary-container)">${sc.relName}</text>`;
+
+      // Right line(s)
+      if (partR === 'total') {
+        out += `<line x1="325" y1="28" x2="395" y2="28" stroke="var(--outline)" stroke-width="2"/>`;
+        out += `<line x1="325" y1="34" x2="395" y2="34" stroke="var(--outline)" stroke-width="2"/>`;
+      } else {
+        out += `<line x1="325" y1="31" x2="395" y2="31" stroke="var(--outline)" stroke-width="2.5"/>`;
+      }
+      if (rightArrow) {
+        out += `<polygon points="395,31 383,24 383,38" fill="var(--outline)"/>`;
+      }
+
+      out += `<rect x="395" y="14" width="125" height="34" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>`;
+      out += `<text x="457" y="36" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12" fill="var(--on-surface)">${sc.rightName}</text>`;
+
+      // Set ovals below
+      out += `<ellipse cx="105" cy="168" rx="78" ry="86" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5"/>`;
+      out += `<ellipse cx="435" cy="168" rx="78" ry="86" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5"/>`;
+
+      const lCoords = sc.leftNodes.map((_, i) => ({ x: 135, y: 110 + i * 38 }));
+      const rCoords = sc.rightNodes.map((_, i) => ({ x: 405, y: 125 + i * 44 }));
+
+      // Edges
+      mg2CustomEdges.forEach(([l, r], idx) => {
+        const p1 = lCoords[l];
+        const p2 = rCoords[r];
+        if (!p1 || !p2) return;
+        const bad = degL[l] > leftNodeCap || degR[r] > rightNodeCap;
+        out += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${bad ? 'var(--error)' : 'var(--tertiary)'}" stroke-width="${bad ? '3' : '2.2'}" onclick="removeMg2Edge(${idx})" style="cursor:pointer;"/>`;
+      });
+
+      // Left nodes
+      lCoords.forEach((pt, i) => {
+        const bad = degL[i] > leftNodeCap || (partL === 'total' && degL[i] === 0);
+        out += `<circle cx="${pt.x}" cy="${pt.y}" r="8" fill="${bad ? 'var(--error)' : 'var(--primary)'}" stroke="var(--outline)" stroke-width="2"/>`;
+        out += `<text x="${pt.x - 16}" y="${pt.y + 4}" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface)">${sc.leftNodes[i]}</text>`;
+      });
+
+      // Right nodes
+      rCoords.forEach((pt, i) => {
+        const bad = degR[i] > rightNodeCap || (partR === 'total' && degR[i] === 0);
+        out += `<circle cx="${pt.x}" cy="${pt.y}" r="8" fill="${bad ? 'var(--error)' : 'var(--primary)'}" stroke="var(--outline)" stroke-width="2"/>`;
+        out += `<text x="${pt.x + 16}" y="${pt.y + 4}" text-anchor="start" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface)">${sc.rightNodes[i]}</text>`;
+      });
+
+      out += `<text x="270" y="256" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">CLICK ANY EDGE TO REMOVE IT · RATIO: ${ratio}</text>`;
+
+      svg.innerHTML = out;
+    }
+
+    function removeMg2Edge(idx) {
+      mg2CustomEdges.splice(idx, 1);
+      updateSetSandbox();
+    }
+
+    function loadMg2Challenge(idx) {
+      appState.mg2Idx = idx;
+      const ch = MG2_CHALLENGES[idx];
+      if (!ch) return;
+      const prog = document.getElementById('mg2-progress');
+      const promptEl = document.getElementById('mg2-prompt');
+      if (prog) prog.textContent = `Challenge ${idx + 1} / ${MG2_CHALLENGES.length} (${appState.mg2Solved.length} Cleared)`;
+      if (promptEl) promptEl.textContent = ch.prompt;
+      const scEl = document.getElementById('mg2-scenario');
+      if (scEl) scEl.value = ch.scenario;
+      mg2CustomEdges = MG2_SCENARIOS[ch.scenario].edges.map((e) => [e[0], e[1]]);
+      updateSetSandbox();
+    }
+
+    function checkMg2Challenge() {
+      const ch = MG2_CHALLENGES[appState.mg2Idx];
+      const ratio = document.getElementById('mg2-ratio')?.value;
+      const partL = document.getElementById('mg2-part-l')?.value;
+      const partR = document.getElementById('mg2-part-r')?.value;
+      if (!ch) return;
+
+      if (ratio === ch.ratio && partL === ch.partL && partR === ch.partR) {
+        let msg = ch.explain;
+        if (!appState.mg2Solved.includes(ch.id)) {
+          appState.mg2Solved.push(ch.id);
+          const bonus = awardXP(20);
+          msg = `${ch.explain} (+${20 + bonus} XP)`;
+        }
+        saveState();
+        setFeedback(`mg2-feedback`, true, `Exact Match!`, msg);
+        const prog = document.getElementById('mg2-progress');
+        if (prog) prog.textContent = `Challenge ${appState.mg2Idx + 1} / ${MG2_CHALLENGES.length} (${appState.mg2Solved.length} Cleared)`;
+      } else {
+        breakStreak();
+        saveState();
+        setFeedback(`mg2-feedback`, false, `Check Cardinality or Participation`, `You chose ${ratio} (${partL} / ${partR}). Re-read whether every entity must participate (total) and which side can have at most one link.`);
+      }
+    }
+
+    function nextMg2Challenge() {
+      const next = (appState.mg2Idx + 1) % MG2_CHALLENGES.length;
+      loadMg2Challenge(next);
+      saveState();
+    }
+
+    /* ======================================================================
+       MINIGAME 3: EER ARCHITECTURE LAB & AGGREGATION
+       ====================================================================== */
+    const MG3_CASES = [
+      {
+        id: `e1`,
+        title: `Case 1: PERSON → {EMPLOYEE, STUDENT}`,
+        desc: `A university allows a graduate teaching assistant to be BOTH an Employee and a Student, and a visiting guest to be NEITHER.`,
+        reqDisjoint: `overlapping`, reqComplete: `partial`,
+        explain: `Correct! Overlapping (o) allows dual membership, and Partial allows a Person who is neither Employee nor Student.`
+      },
+      {
+        id: `e2`,
+        title: `Case 2: EMPLOYEE → {INSTRUCTOR, SECRETARY}`,
+        desc: `Every university employee must be classified as EITHER an Instructor OR a Secretary, never both and never neither.`,
+        reqDisjoint: `disjoint`, reqComplete: `total`,
+        explain: `Correct! Disjoint (d) forbids being both, and Total (double line) requires every Employee to belong to one subclass.`
+      },
+      {
+        id: `e3`,
+        title: `Case 3: ACCOUNT → {CHECKING, SAVINGS}`,
+        desc: `Every bank account must be strictly Checking OR Savings (never both, and no unclassified account exists).`,
+        reqDisjoint: `disjoint`, reqComplete: `total`,
+        explain: `Correct! Disjoint + Total guarantees every account sits in exactly one subtype.`
+      },
+      {
+        id: `e4`,
+        title: `Case 4: COURSE_OFFERING → {LAB_SECTION, LECTURE_SECTION}`,
+        desc: `A hybrid section can count as BOTH Lab and Lecture, while some special seminars are neither.`,
+        reqDisjoint: `overlapping`, reqComplete: `partial`,
+        explain: `Correct! Overlapping + Partial models hybrid roles and unspecialized instances.`
+      }
+    ];
+
+    function setEerRule(kind, val) {
+      mg3Rules[kind] = val;
+      const dBtn = document.getElementById('eer-disjoint-btn');
+      const oBtn = document.getElementById('eer-overlap-btn');
+      const pBtn = document.getElementById('eer-partial-btn');
+      const tBtn = document.getElementById('eer-total-btn');
+      if (dBtn && oBtn) {
+        dBtn.classList.toggle('active', mg3Rules.disjoint === 'disjoint');
+        oBtn.classList.toggle('active', mg3Rules.disjoint === 'overlapping');
+      }
+      if (pBtn && tBtn) {
+        pBtn.classList.toggle('active', mg3Rules.complete === 'partial');
+        tBtn.classList.toggle('active', mg3Rules.complete === 'total');
+      }
+      renderEerDiagram();
+    }
+
+    function renderEerDiagram() {
+      const svg = document.getElementById('mg3-svg');
+      if (!svg) return;
+      const isTotal = mg3Rules.complete === 'total';
+      const isDisjoint = mg3Rules.disjoint === 'disjoint';
+
+      let out = ``;
+      // Superclass
+      out += `<rect x="160" y="14" width="140" height="40" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="3"/>`;
+      out += `<text x="230" y="39" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="14" fill="var(--on-surface)">SUPERCLASS</text>`;
+
+      // Line to ISA
+      if (isTotal) {
+        out += `<line x1="227" y1="54" x2="227" y2="96" stroke="var(--outline)" stroke-width="2.5"/>`;
+        out += `<line x1="233" y1="54" x2="233" y2="96" stroke="var(--outline)" stroke-width="2.5"/>`;
+      } else {
+        out += `<line x1="230" y1="54" x2="230" y2="96" stroke="var(--outline)" stroke-width="3"/>`;
+      }
+
+      // ISA Triangle
+      out += `<polygon points="230,96 196,144 264,144" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="3"/>`;
+      out += `<text x="230" y="132" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12" fill="var(--on-primary-container)">ISA (${isDisjoint ? 'd' : 'o'})</text>`;
+
+      // Branches
+      out += `<line x1="210" y1="144" x2="110" y2="180" stroke="var(--outline)" stroke-width="2.5"/>`;
+      out += `<line x1="250" y1="144" x2="350" y2="180" stroke="var(--outline)" stroke-width="2.5"/>`;
+
+      // Subclasses
+      out += `<rect x="35" y="180" width="150" height="42" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="3"/>`;
+      out += `<text x="110" y="206" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="13" fill="var(--on-surface)">SUBCLASS A</text>`;
+
+      out += `<rect x="275" y="180" width="150" height="42" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="3"/>`;
+      out += `<text x="350" y="206" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="13" fill="var(--on-surface)">SUBCLASS B</text>`;
+
+      // Badge explaining current active rule
+      out += `<rect x="14" y="14" width="122" height="40" fill="${isDisjoint ? 'var(--tertiary)' : 'var(--primary)'}" stroke="var(--outline)" stroke-width="2"/>`;
+      out += `<text x="75" y="38" text-anchor="middle" font-family="var(--font-label)" font-weight="700" font-size="11" fill="var(--on-primary)">${isDisjoint ? 'AT MOST 1' : 'MULTI-ROLE'}</text>`;
+
+      out += `<rect x="324" y="14" width="122" height="40" fill="${isTotal ? 'var(--primary-container)' : 'var(--surface-container-high)'}" stroke="var(--outline)" stroke-width="2"/>`;
+      out += `<text x="385" y="38" text-anchor="middle" font-family="var(--font-label)" font-weight="700" font-size="11" fill="var(--on-surface)">${isTotal ? 'TOTAL (MIN 1)' : 'PARTIAL (MIN 0)'}</text>`;
+
+      svg.innerHTML = out;
+    }
+
+    function renderMg3Cases() {
+      const wrap = document.getElementById('mg3-cases');
+      const prog = document.getElementById('mg3-progress');
+      if (!wrap || !prog) return;
+      prog.textContent = `${appState.mg3Solved.length} / ${MG3_CASES.length} Cases Tested`;
+
+      wrap.innerHTML = MG3_CASES.map((c) => {
+        const done = appState.mg3Solved.includes(c.id);
+        return `
+          <div class="block" style="padding: var(--space-md); box-shadow: var(--offset-shadow-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs);">
+              <strong style="font-family: var(--font-headline);">${c.title}</strong>
+              <span class="tag ${done ? 'tag-positive' : ''}">${done ? 'Verified' : 'Pending'}</span>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm);">${c.desc}</p>
+            <button type="button" class="btn btn-sm ${done ? '' : 'btn-primary'}" onclick="testEerCase('${c.id}')">Test Current Rules</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function testEerCase(caseId) {
+      const c = MG3_CASES.find((x) => x.id === caseId);
+      if (!c) return;
+      if (mg3Rules.disjoint === c.reqDisjoint && mg3Rules.complete === c.reqComplete) {
+        let msg = c.explain;
+        if (!appState.mg3Solved.includes(c.id)) {
+          appState.mg3Solved.push(c.id);
+          const bonus = awardXP(20);
+          msg = `${c.explain} (+${20 + bonus} XP)`;
+        }
+        saveState();
+        renderMg3Cases();
+        setFeedback(`mg3-feedback`, true, `${c.title} Passed`, msg);
+      } else {
+        breakStreak();
+        saveState();
+        setFeedback(`mg3-feedback`, false, `${c.title} Failed`, `Your current settings (${mg3Rules.disjoint}, ${mg3Rules.complete}) reject valid records or allow invalid ones for this requirement. Adjust the toggles on the left!`);
+      }
+    }
+
+    function setAggregationView(showAgg) {
+      mg3ShowAgg = showAgg;
+      document.getElementById('agg-on-btn')?.classList.toggle('active', showAgg);
+      document.getElementById('agg-off-btn')?.classList.toggle('active', !showAgg);
+      renderAggregationSvg();
+    }
+
+    function renderAggregationSvg() {
+      const svg = document.getElementById('agg-svg');
+      if (!svg) return;
+      let out = ``;
+      if (mg3ShowAgg) {
+        out += `<rect x="14" y="14" width="230" height="145" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        out += `<rect x="24" y="24" width="76" height="30" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="62" y="43" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">student</text>`;
+        out += `<rect x="156" y="24" width="76" height="30" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="194" y="43" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">instructor</text>`;
+        out += `<polygon points="128,62 164,84 128,106 92,84" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/><text x="128" y="88" text-anchor="middle" font-size="9" font-family="var(--font-headline)" font-weight="700">guide</text>`;
+        out += `<rect x="90" y="120" width="76" height="28" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="128" y="138" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">project</text>`;
+        out += `<line x1="62" y1="54" x2="105" y2="75" stroke="var(--outline)" stroke-width="2"/>`;
+        out += `<line x1="194" y1="54" x2="151" y2="75" stroke="var(--outline)" stroke-width="2"/>`;
+        out += `<line x1="128" y1="106" x2="128" y2="120" stroke="var(--outline)" stroke-width="2"/>`;
+
+        // Evaluation outside
+        out += `<polygon points="282,66 312,84 282,102 252,84" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="2"/><text x="282" y="88" text-anchor="middle" font-size="9" font-family="var(--font-headline)" font-weight="700" fill="var(--on-primary)">eval_for</text>`;
+        out += `<line x1="244" y1="84" x2="252" y2="84" stroke="var(--outline)" stroke-width="2.5"/>`;
+        out += `<line x1="312" y1="84" x2="322" y2="84" stroke="var(--outline)" stroke-width="2.5"/>`;
+        out += `<rect x="322" y="68" width="50" height="32" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="347" y="88" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">eval</text>`;
+      } else {
+        out += `<rect x="20" y="20" width="76" height="30" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="58" y="39" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">student</text>`;
+        out += `<rect x="150" y="20" width="76" height="30" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="188" y="39" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">instructor</text>`;
+        out += `<rect x="85" y="125" width="76" height="28" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="123" y="143" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">project</text>`;
+        out += `<polygon points="123,62 158,82 123,102 88,82" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/><text x="123" y="86" text-anchor="middle" font-size="9" font-family="var(--font-headline)" font-weight="700">guide</text>`;
+        out += `<polygon points="266,62 302,82 266,102 230,82" fill="var(--error)" stroke="var(--outline)" stroke-width="2"/><text x="266" y="86" text-anchor="middle" font-size="8" font-family="var(--font-headline)" font-weight="700" fill="var(--on-error)">REDUNDANT</text>`;
+        out += `<rect x="316" y="67" width="52" height="30" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="342" y="86" text-anchor="middle" font-size="10" font-family="var(--font-headline)" font-weight="700">eval</text>`;
+        out += `<line x1="96" y1="35" x2="248" y2="70" stroke="var(--error)" stroke-width="2" stroke-dasharray="4 3"/>`;
+        out += `<line x1="226" y1="35" x2="258" y2="66" stroke="var(--error)" stroke-width="2" stroke-dasharray="4 3"/>`;
+        out += `<line x1="161" y1="139" x2="258" y2="96" stroke="var(--error)" stroke-width="2" stroke-dasharray="4 3"/>`;
+        out += `<line x1="302" y1="82" x2="316" y2="82" stroke="var(--outline)" stroke-width="2"/>`;
+      }
+      svg.innerHTML = out;
+    }
+
+    /* ======================================================================
+       MINIGAME 4: SCHEMA FORGER (ER -> SQL DDL)
+       ====================================================================== */
+    const MG4_LEVELS = [
+      {
+        id: `f1`,
+        title: `1. Multivalued (Dlocation)`,
+        erSvg: `<rect x="30" y="65" width="140" height="44" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="100" y="92" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="13">DEPARTMENT</text><ellipse cx="290" cy="87" rx="76" ry="26" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><ellipse cx="290" cy="87" rx="68" ry="20" fill="none" stroke="var(--outline)" stroke-width="2"/><text x="290" y="91" text-anchor="middle" font-family="var(--font-mono)" font-size="12">{Dlocation}</text><line x1="170" y1="87" x2="214" y2="87" stroke="var(--outline)" stroke-width="2.5"/>`,
+        strats: [`1 Table (add Dloc1, Dloc2 cols)`, `2 Tables (DEPARTMENT + DEPT_LOCATIONS)`],
+        keys: [`PK = (Dnumber) only in new table`, `PK = (Dnumber, Dlocation) + FK(Dnumber)`],
+        correctStrat: 1, correctKey: 1,
+        sqlPreviews: [
+          `CREATE TABLE DEPARTMENT (\n  Dnumber INT PRIMARY KEY,\n  Dloc1 VARCHAR(15),\n  Dloc2 VARCHAR(15) -- Breaks if 3+ locations!\n);`,
+          `CREATE TABLE DEPARTMENT (\n  Dnumber INT PRIMARY KEY,\n  Dname VARCHAR(15) UNIQUE NOT NULL\n);\n\nCREATE TABLE DEPT_LOCATIONS (\n  Dnumber INT NOT NULL,\n  Dlocation VARCHAR(15) NOT NULL,\n  PRIMARY KEY (Dnumber, Dlocation),\n  FOREIGN KEY (Dnumber) REFERENCES DEPARTMENT(Dnumber)\n);`
+        ],
+        explain: `Multivalued attributes always split into their own relation whose composite Primary Key combines the owner's PK (Dnumber) and the attribute value (Dlocation).`
+      },
+      {
+        id: `f2`,
+        title: `2. Weak Entity (DEPENDENT)`,
+        erSvg: `<rect x="20" y="65" width="110" height="44" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="75" y="92" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12">EMPLOYEE</text><polygon points="210,60 250,87 210,114 170,87" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/><polygon points="210,68 240,87 210,106 180,87" fill="none" stroke="var(--outline)" stroke-width="1.5"/><text x="210" y="91" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="10">DEP_OF</text><rect x="285" y="63" width="115" height="48" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><rect x="291" y="69" width="103" height="36" fill="none" stroke="var(--outline)" stroke-width="2"/><text x="342" y="91" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12">DEPENDENT</text><line x1="130" y1="87" x2="170" y2="87" stroke="var(--outline)" stroke-width="2.5"/><line x1="250" y1="84" x2="285" y2="84" stroke="var(--outline)" stroke-width="2"/><line x1="250" y1="90" x2="285" y2="90" stroke="var(--outline)" stroke-width="2"/>`,
+        strats: [`Merge into EMPLOYEE`, `Separate DEPENDENT table`],
+        keys: [`PK = (Dependent_name) alone`, `PK = (Essn, Dependent_name) + FK(Essn)`],
+        correctStrat: 1, correctKey: 1,
+        sqlPreviews: [
+          `-- Invalid: An employee can have multiple dependents!`,
+          `CREATE TABLE DEPENDENT (\n  Essn CHAR(9) NOT NULL,\n  Dependent_name VARCHAR(15) NOT NULL,\n  Sex CHAR,\n  Bdate DATE,\n  Relationship VARCHAR(8),\n  PRIMARY KEY (Essn, Dependent_name),\n  FOREIGN KEY (Essn) REFERENCES EMPLOYEE(Ssn)\n);`
+        ],
+        explain: `A weak entity gets its own table whose Primary Key is (Owner_PK, Discriminator) — here (Essn, Dependent_name). Both Wong and Smith have a dependent named 'Alice', so Dependent_name alone would collide!`
+      },
+      {
+        id: `f3`,
+        title: `3. M:N + Attr (WORKS_ON)`,
+        erSvg: `<rect x="20" y="75" width="110" height="42" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="75" y="100" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12">EMPLOYEE</text><polygon points="210,70 254,96 210,122 166,96" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2.5"/><text x="210" y="100" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="10">WORKS_ON</text><ellipse cx="210" cy="30" rx="45" ry="18" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/><text x="210" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="11">Hours</text><line x1="210" y1="48" x2="210" y2="70" stroke="var(--outline)" stroke-width="2"/><rect x="290" y="75" width="110" height="42" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="345" y="100" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12">PROJECT</text><line x1="130" y1="96" x2="166" y2="96" stroke="var(--outline)" stroke-width="2.5"/><line x1="254" y1="96" x2="290" y2="96" stroke="var(--outline)" stroke-width="2.5"/>`,
+        strats: [`2 Tables (put Pno in EMPLOYEE)`, `3 Tables (Junction WORKS_ON table)`],
+        keys: [`Put Hours in EMPLOYEE`, `PK = (Essn, Pno), Hours lives in WORKS_ON`],
+        correctStrat: 1, correctKey: 1,
+        sqlPreviews: [
+          `-- Invalid: M:N cannot fit inside EMPLOYEE without repeating rows!`,
+          `CREATE TABLE WORKS_ON (\n  Essn CHAR(9) NOT NULL,\n  Pno INT NOT NULL,\n  Hours DECIMAL(3,1),\n  PRIMARY KEY (Essn, Pno),\n  FOREIGN KEY (Essn) REFERENCES EMPLOYEE(Ssn),\n  FOREIGN KEY (Pno) REFERENCES PROJECT(Pnumber)\n);`
+        ],
+        explain: `Every M:N relationship must become a dedicated junction table whose PK is (PK_left, PK_right). Descriptive attributes like Hours belong inside WORKS_ON.`
+      },
+      {
+        id: `f4`,
+        title: `4. 1:N Link (WORKS_FOR)`,
+        erSvg: `<rect x="20" y="65" width="115" height="44" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="77" y="92" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12">EMPLOYEE</text><polygon points="210,61 254,87 210,113 166,87" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2.5"/><text x="210" y="91" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="10">WORKS_FOR</text><rect x="288" y="65" width="115" height="44" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="345" y="92" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="11">DEPARTMENT</text><line x1="135" y1="84" x2="166" y2="84" stroke="var(--outline)" stroke-width="2"/><line x1="135" y1="90" x2="166" y2="90" stroke="var(--outline)" stroke-width="2"/><line x1="254" y1="87" x2="288" y2="87" stroke="var(--outline)" stroke-width="2.5"/><polygon points="288,87 277,81 277,93" fill="var(--outline)"/>`,
+        strats: [`2 Tables (merge FK into N-side)`, `3 Tables (separate WORKS_FOR table)`],
+        keys: [`Put Essn FK inside DEPARTMENT`, `Put Dno FK inside EMPLOYEE`],
+        correctStrat: 0, correctKey: 1,
+        sqlPreviews: [
+          `CREATE TABLE EMPLOYEE (\n  Ssn CHAR(9) PRIMARY KEY,\n  Fname VARCHAR(15) NOT NULL,\n  Dno INT NOT NULL,\n  FOREIGN KEY (Dno) REFERENCES DEPARTMENT(Dnumber)\n);`,
+          `-- Redundant 3rd table unnecessary for N:1 total participation!`
+        ],
+        explain: `For a 1:N (or N:1) relationship, fold the 1-side's Primary Key (Dnumber) as a Foreign Key (Dno) into the N-side table (EMPLOYEE).`
+      },
+      {
+        id: `f5`,
+        title: `5. EER ISA + Aggregation`,
+        erSvg: `<rect x="150" y="12" width="120" height="34" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="210" y="33" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="12">PERSON (ID)</text><polygon points="210,56 184,92 236,92" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2.5"/><text x="210" y="84" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="10">ISA</text><line x1="210" y1="46" x2="210" y2="56" stroke="var(--outline)" stroke-width="2"/><line x1="197" y1="92" x2="110" y2="118" stroke="var(--outline)" stroke-width="2"/><line x1="223" y1="92" x2="310" y2="118" stroke="var(--outline)" stroke-width="2"/><rect x="45" y="118" width="130" height="36" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="110" y="140" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="11">INSTRUCTOR</text><rect x="245" y="118" width="130" height="36" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/><text x="310" y="140" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="11">STUDENT</text>`,
+        strats: [`Method 1 (PERSON + Subclass tables)`, `Single Giant Table (many NULLs)`],
+        keys: [`INSTRUCTOR & STUDENT use PERSON.ID as PK/FK`, `Give INSTRUCTOR an unrelated new PK`],
+        correctStrat: 0, correctKey: 0,
+        sqlPreviews: [
+          `CREATE TABLE PERSON (\n  ID INT PRIMARY KEY,\n  name VARCHAR(40) NOT NULL\n);\nCREATE TABLE INSTRUCTOR (\n  ID INT PRIMARY KEY REFERENCES PERSON(ID),\n  salary DECIMAL(10,2)\n);\nCREATE TABLE STUDENT (\n  ID INT PRIMARY KEY REFERENCES PERSON(ID),\n  tot_cred INT\n);`,
+          `-- Method 1 preserves overlapping/partial entities cleanly without NULL bloat.`
+        ],
+        explain: `Method 1 creates a schema for the superclass (PERSON) and each subclass (INSTRUCTOR, STUDENT) sharing the superclass's Primary Key (ID) as both PK and FK.`
+      }
+    ];
+
+    function renderMg4() {
+      const tabs = document.getElementById('mg4-level-tabs');
+      const prog = document.getElementById('mg4-progress');
+      const erSvg = document.getElementById('mg4-er-svg');
+      const stratBox = document.getElementById('mg4-strat-choices');
+      const keyBox = document.getElementById('mg4-key-choices');
+      const ddlEl = document.getElementById('mg4-ddl-preview');
+      if (!tabs || !prog || !erSvg || !stratBox || !keyBox || !ddlEl) return;
+
+      const lvl = MG4_LEVELS[appState.mg4Idx] || MG4_LEVELS[0];
+      prog.textContent = `Forge ${appState.mg4Idx + 1} / ${MG4_LEVELS.length} (${appState.mg4Solved.length} Cleared)`;
+
+      tabs.innerHTML = MG4_LEVELS.map((l, i) => {
+        const done = appState.mg4Solved.includes(l.id);
+        return `<button type="button" class="choice-btn ${i === appState.mg4Idx ? 'active' : ''}" onclick="selectMg4Level(${i})">${l.title}${done ? ' [OK]' : ''}</button>`;
+      }).join('');
+
+      erSvg.innerHTML = lvl.erSvg;
+
+      stratBox.innerHTML = lvl.strats.map((s, i) => `
+        <button type="button" class="choice-btn ${mg4Selection.strat === i ? 'active' : ''}" onclick="setMg4Choice('strat', ${i})">${s}</button>
+      `).join('');
+
+      keyBox.innerHTML = lvl.keys.map((k, i) => `
+        <button type="button" class="choice-btn ${mg4Selection.key === i ? 'active' : ''}" onclick="setMg4Choice('key', ${i})">${k}</button>
+      `).join('');
+
+      const previewIdx = (mg4Selection.strat === lvl.correctStrat && mg4Selection.key === lvl.correctKey) ? (lvl.correctStrat === 0 ? 0 : 1) : (mg4Selection.strat === lvl.correctStrat ? lvl.correctStrat : (lvl.correctStrat === 0 ? 1 : 0));
+      ddlEl.textContent = lvl.sqlPreviews[previewIdx] || lvl.sqlPreviews[0];
+    }
+
+    function selectMg4Level(idx) {
+      appState.mg4Idx = idx;
+      mg4Selection = { strat: 0, key: 0 };
+      renderMg4();
+      setFeedback(`mg4-feedback`, null, `Blueprint Loaded`, `Pick the right table strategy and key rule, then click Compile & Verify SQL.`);
+    }
+
+    function setMg4Choice(kind, val) {
+      mg4Selection[kind] = val;
+      renderMg4();
+    }
+
+    function verifySchemaForge() {
+      const lvl = MG4_LEVELS[appState.mg4Idx];
+      if (!lvl) return;
+      if (mg4Selection.strat === lvl.correctStrat && mg4Selection.key === lvl.correctKey) {
+        let msg = lvl.explain;
+        if (!appState.mg4Solved.includes(lvl.id)) {
+          appState.mg4Solved.push(lvl.id);
+          const bonus = awardXP(25);
+          msg = `${lvl.explain} (+${25 + bonus} XP)`;
+        }
+        saveState();
+        renderMg4();
+        setFeedback(`mg4-feedback`, true, `SQL Schema Compiled Cleanly`, msg);
+      } else {
+        breakStreak();
+        saveState();
+        setFeedback(`mg4-feedback`, false, `Schema Anomaly Detected`, `Check both the Table Strategy and Key Placement. Remember: multivalued/weak/M:N constructs require composite keys or separate relations.`);
+      }
+    }
+
+    function nextSchemaForge() {
+      selectMg4Level((appState.mg4Idx + 1) % MG4_LEVELS.length);
+      saveState();
+    }
+
+    /* ======================================================================
+       MINIGAME 5: ER <-> UML DUEL
+       ====================================================================== */
+    const MG5_TASKS = [
+      {
+        id: `u1`,
+        title: `1. EMPLOYEE — Works_In — DEPARTMENT`,
+        desc: `In ER, every EMPLOYEE belongs to 1 DEPARTMENT, and a DEPARTMENT has 1 or more EMPLOYEEs. Translate into UML multiplicities! (Left = Employee end, Right = Department end).`,
+        erLabel: `ER: EMPLOYEE ══(N)── Works_In ──(1)══ DEPARTMENT`,
+        leftOpts: [`1..*`, `0..1`, `1`, `*`],
+        connOpts: [`Association (──)`, `Composition (◆──)`, `Association Class`],
+        rightOpts: [`1`, `0..*`, `0..1`, `*`],
+        ansL: `1..*`, ansC: `Association (──)`, ansR: `1`,
+        explain: `Because each Department has 1 or more Employees, 1..* sits on the Employee (left) end. Because each Employee belongs to exactly 1 Department, 1 sits on the Department (right) end!`
+      },
+      {
+        id: `u2`,
+        title: `2. COURSE — Sec_Course — SECTION`,
+        desc: `SECTION is a weak entity owned by COURSE (a section cannot exist without its course; a course has 0 or more sections). Choose the UML Composition diamond and multiplicities.`,
+        erLabel: `ER: COURSE ──(1)──⟪Sec_Course⟫══(N)══ SECTION`,
+        leftOpts: [`1 (owner)`, `0..*`, `0..1`],
+        connOpts: [`Composition (◆──)`, `Association (──)`, `Generalization (◁──)`],
+        rightOpts: [`0..*`, `1`, `0..1`],
+        ansL: `1 (owner)`, ansC: `Composition (◆──)`, ansR: `0..*`,
+        explain: `Existence dependency maps to UML Composition (filled diamond ◆ on the owner COURSE side) with 0..* sections per course!`
+      },
+      {
+        id: `u3`,
+        title: `3. EMPLOYEE — WORKS_ON(Hours) — PROJECT`,
+        desc: `Many employees work on many projects, and the relationship stores the attribute Hours. Which UML connector carries Hours?`,
+        erLabel: `ER: EMPLOYEE ══(M)── WORKS_ON(Hours) ──(N)══ PROJECT`,
+        leftOpts: [`1..*`, `1`, `0..1`],
+        connOpts: [`Association Class`, `Composition (◆──)`, `Generalization (◁──)`],
+        rightOpts: [`1..*`, `1`, `0..1`],
+        ansL: `1..*`, ansC: `Association Class`, ansR: `1..*`,
+        explain: `Relationship attributes like Hours become a UML Association Class attached by a dashed line to the M:N association!`
+      },
+      {
+        id: `u4`,
+        title: `4. PERSON ◁── STUDENT (ISA Specialization)`,
+        desc: `Translate the EER ISA hierarchy into a UML Generalization arrow pointing from subclass (right) to superclass (left).`,
+        erLabel: `ER: PERSON ── △ ISA ── STUDENT`,
+        leftOpts: [`Superclass (◁)`, `0..*`, `1`],
+        connOpts: [`Generalization (◁──)`, `Composition (◆──)`, `Association Class`],
+        rightOpts: [`Subclass`, `0..*`, `1`],
+        ansL: `Superclass (◁)`, ansC: `Generalization (◁──)`, ansR: `Subclass`,
+        explain: `In UML Class Diagrams, Generalization uses a solid line with a hollow closed triangle pointing toward the Superclass!`
+      }
+    ];
+
+    function renderMg5() {
+      const pills = document.getElementById('mg5-task-pills');
+      const prog = document.getElementById('mg5-progress');
+      const titleEl = document.getElementById('mg5-task-title');
+      const descEl = document.getElementById('mg5-task-desc');
+      const lSel = document.getElementById('mg5-left-mult');
+      const cSel = document.getElementById('mg5-conn-type');
+      const rSel = document.getElementById('mg5-right-mult');
+      const svg = document.getElementById('mg5-svg');
+      if (!pills || !prog || !titleEl || !descEl || !lSel || !cSel || !rSel || !svg) return;
+
+      const t = MG5_TASKS[appState.mg5Idx] || MG5_TASKS[0];
+      prog.textContent = `${appState.mg5Solved.length} / ${MG5_TASKS.length} Translated`;
+      titleEl.textContent = t.title;
+      descEl.textContent = t.desc;
+
+      pills.innerHTML = MG5_TASKS.map((task, idx) => {
+        const done = appState.mg5Solved.includes(task.id);
+        return `<button type="button" class="choice-btn ${idx === appState.mg5Idx ? 'active' : ''}" onclick="selectMg5Task(${idx})">Task ${idx + 1}${done ? ' [OK]' : ''}</button>`;
+      }).join('');
+
+      lSel.innerHTML = t.leftOpts.map((o) => `<option value="${o}">${o}</option>`).join('');
+      cSel.innerHTML = t.connOpts.map((o) => `<option value="${o}">${o}</option>`).join('');
+      rSel.innerHTML = t.rightOpts.map((o) => `<option value="${o}">${o}</option>`).join('');
+
+      // Draw ER top vs UML bottom
+      svg.innerHTML = `
+        <text x="16" y="24" font-family="var(--font-label)" font-weight="700" font-size="11" fill="var(--on-surface-variant)">SOURCE CHEN ER:</text>
+        <rect x="16" y="34" width="428" height="36" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2"/>
+        <text x="230" y="57" text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--on-surface)">${t.erLabel}</text>
+
+        <text x="16" y="102" font-family="var(--font-label)" font-weight="700" font-size="11" fill="var(--tertiary)">TARGET UML CLASS DIAGRAM:</text>
+        <rect x="16" y="114" width="126" height="58" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>
+        <line x1="16" y1="138" x2="142" y2="138" stroke="var(--outline)" stroke-width="2"/>
+        <text x="79" y="131" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="11">${t.title.split(' ')[1] || 'Class A'}</text>
+        <text x="79" y="158" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">+ attrs / ops()</text>
+
+        <line x1="142" y1="143" x2="318" y2="143" stroke="var(--outline)" stroke-width="2.5"/>
+        <text x="155" y="135" font-family="var(--font-mono)" font-weight="700" font-size="11" fill="var(--tertiary)">?</text>
+        <text x="305" y="135" text-anchor="end" font-family="var(--font-mono)" font-weight="700" font-size="11" fill="var(--tertiary)">?</text>
+
+        <rect x="318" y="114" width="126" height="58" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>
+        <line x1="318" y1="138" x2="444" y2="138" stroke="var(--outline)" stroke-width="2"/>
+        <text x="381" y="131" text-anchor="middle" font-family="var(--font-headline)" font-weight="700" font-size="11">${t.title.split(' ').slice(-1)[0]}</text>
+        <text x="381" y="158" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">+ attrs / ops()</text>
+      `;
+    }
+
+    function selectMg5Task(idx) {
+      appState.mg5Idx = idx;
+      renderMg5();
+      setFeedback(`mg5-feedback`, null, `UML Translator`, `Choose the exact multiplicities and connector for Task ${idx + 1}.`);
+    }
+
+    function verifyUmlDuel() {
+      const t = MG5_TASKS[appState.mg5Idx];
+      const l = document.getElementById('mg5-left-mult')?.value;
+      const c = document.getElementById('mg5-conn-type')?.value;
+      const r = document.getElementById('mg5-right-mult')?.value;
+      if (!t) return;
+
+      if (l === t.ansL && c === t.ansC && r === t.ansR) {
+        let msg = t.explain;
+        if (!appState.mg5Solved.includes(t.id)) {
+          appState.mg5Solved.push(t.id);
+          const bonus = awardXP(20);
+          msg = `${t.explain} (+${20 + bonus} XP)`;
+        }
+        saveState();
+        renderMg5();
+        setFeedback(`mg5-feedback`, true, `UML Blueprint Verified!`, msg);
+      } else {
+        breakStreak();
+        saveState();
+        setFeedback(`mg5-feedback`, false, `Multiplicity or Connector Mismatch`, `Remember: in UML, multiplicity on the right end describes how many right-side objects connect to ONE left-side object.`);
+      }
+    }
+
+    /* ======================================================================
+       MINIGAME 6: BOSS GAUNTLET — DESIGN AUDIT
+       ====================================================================== */
+    const MG6_QUESTIONS = [
+      {
+        id: `q1`,
+        q: `In the University ER diagram, you already have a relationship set "stud_dept" linking STUDENT and DEPARTMENT. Should you also keep "dept_name" as an attribute inside STUDENT?`,
+        code: `STUDENT(ID, name, tot_cred, dept_name)  -- alongside stud_dept(student, department)`,
+        opts: [
+          `Yes, keeping dept_name in the ER diagram speeds up reading.`,
+          `No, dept_name replicates information already captured by stud_dept and is redundant in the ER diagram.`,
+          `Only if dept_name is marked as a derived attribute.`
+        ],
+        ans: 1,
+        explain: `Correct! As ch6-er.pdf warns, redundant attributes replicate information already modeled by a relationship set and must be removed from the ER diagram (though a foreign key reappears during relational reduction).`
+      },
+      {
+        id: `q2`,
+        q: `When should "phone_number" be modeled as its own Entity Set (PHONE) rather than a Multivalued Attribute on EMPLOYEE?`,
+        code: null,
+        opts: [
+          `When an employee has more than two phone numbers.`,
+          `When you need to store extra attributes about the phone itself (e.g., carrier, location, extension) or link phones to other entities.`,
+          `Never — phone numbers are always attributes.`
+        ],
+        ans: 1,
+        explain: `Correct! If a concept has its own descriptive properties or participates in independent relationships, promote it from an attribute to an entity set.`
+      },
+      {
+        id: `q3`,
+        q: `In the Company database lab data, EMPLOYEE 888665555 (James Borg) works on PROJECT 20 with Hours = NULL. Why is it legal for Hours to be NULL in WORKS_ON?`,
+        code: `WORKS_ON (Essn CHAR(9) NOT NULL, Pno INT NOT NULL, Hours DECIMAL(3,1), PRIMARY KEY (Essn, Pno))`,
+        opts: [
+          `Because Hours is a descriptive attribute, NOT part of the Primary Key (Essn, Pno).`,
+          `Because Foreign Keys can override NOT NULL.`,
+          `Because James Borg is the CEO so Primary Keys don't apply.`
+        ],
+        ans: 0,
+        explain: `Correct! Entity integrity forbids NULLs only inside Primary Key columns (Essn, Pno). Descriptive relationship attributes like Hours may be NULL if the schema allows.`
+      },
+      {
+        id: `q4`,
+        q: `A company stores "employee works on project with supervisor" (a Ternary relationship). Why can't you always replace a ternary relationship with three binary relationships?`,
+        code: null,
+        opts: [
+          `Ternary relationships reduce into fewer tables.`,
+          `Three binary pairs lose which specific (employee, supervisor, project) triples actually occurred together.`,
+          `SQL forbids binary relationships between three tables.`
+        ],
+        ans: 1,
+        explain: `Correct! Splitting a ternary relationship into binary pairs can create spurious/false combinations when joining them back (lossy decomposition).`
+      },
+      {
+        id: `q5`,
+        q: `In EER Reduction Method 2, you skip creating a table for the Superclass and instead create tables only for Subclasses (copying all superclass attributes into each). When is Method 2 safe?`,
+        code: null,
+        opts: [
+          `Whenever the specialization is Overlapping and Partial.`,
+          `When the specialization is Disjoint and Total (every superclass entity belongs to at least one subclass, and to at most one).`,
+          `Always — Method 2 works for every ISA hierarchy.`
+        ],
+        ans: 1,
+        explain: `Correct! If the ISA is Partial, entities belonging to no subclass would have nowhere to live; if Overlapping, superclass attributes would be duplicated across multiple subclass tables!`
+      },
+      {
+        id: `q6`,
+        q: `In the Company Lab DDL, why does EMPLOYEE have "FOREIGN KEY (Super_ssn) REFERENCES EMPLOYEE(Ssn)"?`,
+        code: `Super_ssn CHAR(9), FOREIGN KEY (Super_ssn) REFERENCES EMPLOYEE(Ssn)`,
+        opts: [
+          `It models a recursive (self-referencing) 1:N supervision relationship where one employee supervises other employees.`,
+          `It creates a weak entity dependency on itself.`,
+          `It enforces M:N supervision.`
+        ],
+        ans: 0,
+        explain: `Correct! Each employee has at most one direct supervisor (N:1 recursive relationship), so the supervisor's Ssn is stored as Super_ssn inside EMPLOYEE.`
+      },
+      {
+        id: `q7`,
+        q: `What is the Primary Key of the weak entity SECTION in the University database?`,
+        code: `COURSE(course_id, title)  ──1:N──  SECTION(sec_id, semester, year)`,
+        opts: [
+          `(sec_id) alone`,
+          `(course_id, sec_id, semester, year)`,
+          `(title, sec_id)`
+        ],
+        ans: 1,
+        explain: `Correct! A weak entity's Primary Key combines its identifying strong entity's PK (course_id) with its own discriminator (sec_id, semester, year).`
+      },
+      {
+        id: `q8`,
+        q: `In UML Class Diagrams, what is the difference between Aggregation (hollow diamond ◇) and Composition (filled diamond ◆)?`,
+        code: null,
+        opts: [
+          `Composition (◆) denotes strong ownership/existence dependency (child dies with parent, like a weak entity); Aggregation (◇) is weaker part-whole sharing.`,
+          `Aggregation (◇) requires SQL triggers; Composition (◆) does not.`,
+          `They are identical symbols from different decades.`
+        ],
+        ans: 0,
+        explain: `Correct! Composition (filled diamond ◆) corresponds directly to existence-dependent ownership (such as COURSE ◆── SECTION).`
+      }
+    ];
+
+    function renderMg6() {
+      const prog = document.getElementById('mg6-progress');
+      const qText = document.getElementById('mg6-question-text');
+      const codeEl = document.getElementById('mg6-code-context');
+      const optsEl = document.getElementById('mg6-options');
+      if (!prog || !qText || !codeEl || !optsEl) return;
+
+      const idx = appState.mg6Idx;
+      const q = MG6_QUESTIONS[idx] || MG6_QUESTIONS[0];
+      const answeredCount = Object.keys(appState.mg6Answers).length;
+      prog.textContent = `Question ${idx + 1} / ${MG6_QUESTIONS.length} (${answeredCount} Answered)`;
+      qText.textContent = q.q;
+
+      if (q.code) {
+        codeEl.style.display = 'block';
+        codeEl.textContent = q.code;
+      } else {
+        codeEl.style.display = 'none';
+      }
+
+      const prevChoice = appState.mg6Answers[q.id];
+      const letters = [`A`, `B`, `C`];
+      optsEl.innerHTML = q.opts.map((opt, i) => {
+        let cls = `audit-opt`;
+        if (prevChoice !== undefined) {
+          if (i === q.ans) cls += ` correct`;
+          else if (i === prevChoice) cls += ` wrong`;
+        }
+        return `
+          <button type="button" class="${cls}" ${prevChoice !== undefined ? 'disabled' : ''} onclick="answerMg6(${i})">
+            <span class="audit-letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (prevChoice !== undefined) {
+        const isRight = prevChoice === q.ans;
+        setFeedback(`mg6-feedback`, isRight, isRight ? `Audit Passed` : `Logged Incorrect`, q.explain);
+      } else {
+        setFeedback(`mg6-feedback`, null, `Audit Verdict`, `Pick the strongest modeling decision to earn +25 XP (plus streak bonus).`);
+      }
+    }
+
+    function answerMg6(choiceIdx) {
+      const q = MG6_QUESTIONS[appState.mg6Idx];
+      if (!q || appState.mg6Answers[q.id] !== undefined) return;
+      appState.mg6Answers[q.id] = choiceIdx;
+      if (choiceIdx === q.ans) {
+        const bonus = awardXP(25);
+        saveState();
+        renderMg6();
+        setFeedback(`mg6-feedback`, true, `Audit Passed (+${25 + bonus} XP)`, q.explain);
+      } else {
+        breakStreak();
+        saveState();
+        renderMg6();
+        setFeedback(`mg6-feedback`, false, `Modeling Bug Missed`, q.explain);
+      }
+    }
+
+    function nextAuditQuestion() {
+      appState.mg6Idx = (appState.mg6Idx + 1) % MG6_QUESTIONS.length;
+      saveState();
+      renderMg6();
+    }
+
+    function prevAuditQuestion() {
+      appState.mg6Idx = (appState.mg6Idx - 1 + MG6_QUESTIONS.length) % MG6_QUESTIONS.length;
+      saveState();
+      renderMg6();
+    }
+
+    /* ======================================================================
+       SCROLL REVEAL & BOOTSTRAP
+       ====================================================================== */
+    function initScrollReveals() {
+      const els = document.querySelectorAll('.reveal-item');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('visible'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      els.forEach((el) => io.observe(el));
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, DEFAULT_STATE, saved);
+          }
+        }
+      } catch (err) {
+        console.warn(`Could not restore state:`, err);
+      }
+
+      updateHUD();
+      renderMg1();
+      loadMg2Challenge(appState.mg2Idx || 0);
+      renderEerDiagram();
+      renderMg3Cases();
+      renderAggregationSvg();
+      renderMg4();
+      renderMg5();
+      renderMg6();
+      initScrollReveals();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {
+        console.warn(`notifyAppReady skipped:`, err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
